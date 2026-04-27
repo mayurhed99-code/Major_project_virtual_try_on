@@ -1,0 +1,51 @@
+{
+  "addresses": [
+    {
+      "id": "a1",
+      "title": "Home",
+      "recipient": "Ananya Mehta",
+      "line1": "12 Palm Residency",
+      "line2": "Sector 48",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pincode": "560102",
+      "phone": "9876543210",
+      "isDefault": true
+    },
+    {
+      "id": "a2",
+      "title": "Office",
+      "recipient": "Ananya Mehta",
+      "line1": "8th Floor, Horizon Tech Park",
+      "line2": "Outer Ring Road",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pincode": "560103",
+      "phone": "9876543210",
+      "isDefault": false
+    }
+  ],
+  "orders": [
+    {
+      "id": "o1",
+      "status": "Delivered",
+      "productId": "p10",
+      "placedOn": "2026-04-12",
+      "amount": 3999
+    },
+    {
+      "id": "o2",
+      "status": "Shipped",
+      "productId": "p1",
+      "placedOn": "2026-04-21",
+      "amount": 2499
+    },
+    {
+      "id": "o3",
+      "status": "Delivered",
+      "productId": "p6",
+      "placedOn": "2026-03-29",
+      "amount": 1999
+    }
+  ]
+}

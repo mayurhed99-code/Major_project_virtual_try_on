@@ -1,0 +1,438 @@
+{
+  "homeBanners": [
+    {
+      "id": "banner_summer",
+      "title": "Summer Layers",
+      "subtitle": "Breathable looks built for busy days.",
+      "category": "Women",
+      "cta": "Shop the edit",
+      "imageUrl": "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80"
+    },
+    {
+      "id": "banner_street",
+      "title": "Street Minimal",
+      "subtitle": "Sharp essentials with lighter visual noise.",
+      "category": "Men",
+      "cta": "Explore now",
+      "imageUrl": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80"
+    }
+  ],
+  "categories": [
+    { "id": "Women", "label": "Women" },
+    { "id": "Men", "label": "Men" },
+    { "id": "Shoes", "label": "Shoes" },
+    { "id": "Accessories", "label": "Accessories" },
+    { "id": "Workwear", "label": "Workwear" },
+    { "id": "Active", "label": "Active" }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "name": "Luna Linen Overshirt",
+      "brand": "North Edit",
+      "category": "Women",
+      "price": 2499,
+      "originalPrice": 3299,
+      "rating": 4.6,
+      "reviewCount": 128,
+      "colors": ["Sand", "Olive"],
+      "sizes": ["XS", "S", "M", "L"],
+      "tags": ["linen", "summer", "relaxed", "recommended"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Relaxed linen overshirt with clean placket, soft structure, and a light drape for all-day wear.",
+        "Fabric": "55% linen, 45% cotton with garment wash finish.",
+        "Care": "Machine wash cold. Line dry. Warm iron if needed."
+      },
+      "shortDescription": "Breathable layering piece with a soft premium finish.",
+      "deliveryDays": 2,
+      "trending": true,
+      "styleWith": ["p7", "p11"],
+      "reviews": [
+        { "author": "Riya", "rating": 5, "comment": "Feels premium and works over dresses and denim.", "date": "2026-04-01" },
+        { "author": "Asha", "rating": 4, "comment": "Lightweight with a flattering relaxed fit.", "date": "2026-03-18" }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Tailored Motion Trousers",
+      "brand": "Verve Studio",
+      "category": "Women",
+      "price": 2199,
+      "originalPrice": 2799,
+      "rating": 4.4,
+      "reviewCount": 84,
+      "colors": ["Black", "Stone"],
+      "sizes": ["S", "M", "L", "XL"],
+      "tags": ["workwear", "tailored", "new"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1506629905607-d9b1c8c2a0ef?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Fluid high-rise trousers with hidden elastic and pressed front crease.",
+        "Fit": "Straight fit through hip and leg.",
+        "Care": "Gentle machine wash."
+      },
+      "shortDescription": "Sharper than leggings, easier than formal pants.",
+      "deliveryDays": 3,
+      "trending": false,
+      "styleWith": ["p1", "p12"],
+      "reviews": [
+        { "author": "Neha", "rating": 4, "comment": "Comfortable enough for travel, polished enough for office.", "date": "2026-03-20" }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "Air Knit Polo",
+      "brand": "Civic Form",
+      "category": "Men",
+      "price": 1899,
+      "originalPrice": 2499,
+      "rating": 4.5,
+      "reviewCount": 106,
+      "colors": ["Navy", "Cloud"],
+      "sizes": ["S", "M", "L", "XL"],
+      "tags": ["smart casual", "lightweight", "recommended"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Textured polo with breathable knit and clean spread collar.",
+        "Fabric": "Cotton-viscose blend.",
+        "Care": "Flat dry for best shape retention."
+      },
+      "shortDescription": "Minimal polo built for desk-to-dinner dressing.",
+      "deliveryDays": 2,
+      "trending": true,
+      "styleWith": ["p4", "p10"],
+      "reviews": [
+        { "author": "Arjun", "rating": 5, "comment": "Looks elevated without feeling formal.", "date": "2026-04-03" }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "Metro Relaxed Chinos",
+      "brand": "Civic Form",
+      "category": "Men",
+      "price": 2299,
+      "originalPrice": 2899,
+      "rating": 4.3,
+      "reviewCount": 67,
+      "colors": ["Khaki", "Ink"],
+      "sizes": ["30", "32", "34", "36"],
+      "tags": ["workwear", "relaxed", "office"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Relaxed taper chinos with stretch waistband and clean finish.",
+        "Fabric": "Cotton twill with 2% stretch.",
+        "Care": "Machine wash cold."
+      },
+      "shortDescription": "Easy office trousers with softer structure.",
+      "deliveryDays": 4,
+      "trending": false,
+      "styleWith": ["p3", "p9"],
+      "reviews": [
+        { "author": "Sameer", "rating": 4, "comment": "Great shape and useful neutral color.", "date": "2026-03-29" }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "Stride Runner One",
+      "brand": "Pulse",
+      "category": "Shoes",
+      "price": 3499,
+      "originalPrice": 4299,
+      "rating": 4.7,
+      "reviewCount": 210,
+      "colors": ["White", "Graphite"],
+      "sizes": ["6", "7", "8", "9", "10"],
+      "tags": ["active", "running", "trending"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Responsive knit runner with lightweight foam cushioning.",
+        "Performance": "Designed for daily walks, commutes, and light training.",
+        "Care": "Spot clean only."
+      },
+      "shortDescription": "Featherweight sneaker for travel and everyday wear.",
+      "deliveryDays": 1,
+      "trending": true,
+      "styleWith": ["p8", "p14"],
+      "reviews": [
+        { "author": "Kiran", "rating": 5, "comment": "Very comfortable and lighter than expected.", "date": "2026-04-08" },
+        { "author": "Lavanya", "rating": 4, "comment": "Good for long city walks.", "date": "2026-03-16" }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "Soft Form Crossbody",
+      "brand": "Atelier Day",
+      "category": "Accessories",
+      "price": 1999,
+      "originalPrice": 2499,
+      "rating": 4.2,
+      "reviewCount": 52,
+      "colors": ["Tan", "Black"],
+      "sizes": ["One Size"],
+      "tags": ["bag", "everyday", "minimal"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Structured compact bag with magnetic closure and wide shoulder strap.",
+        "Storage": "Fits phone, wallet, keys, and sunglasses.",
+        "Care": "Wipe with dry cloth."
+      },
+      "shortDescription": "Compact bag with a polished silhouette.",
+      "deliveryDays": 2,
+      "trending": false,
+      "styleWith": ["p1", "p2"],
+      "reviews": [
+        { "author": "Maya", "rating": 4, "comment": "Looks clean and holds the essentials well.", "date": "2026-03-27" }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "Rib Tank Dress",
+      "brand": "North Edit",
+      "category": "Women",
+      "price": 1799,
+      "originalPrice": 2299,
+      "rating": 4.5,
+      "reviewCount": 97,
+      "colors": ["Charcoal", "Ivory"],
+      "sizes": ["XS", "S", "M", "L"],
+      "tags": ["dress", "layering", "summer"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Body-skimming tank dress with soft rib texture and side slit.",
+        "Fabric": "Stretch cotton blend.",
+        "Care": "Machine wash cold."
+      },
+      "shortDescription": "Versatile dress that pairs well with overshirts and sneakers.",
+      "deliveryDays": 2,
+      "trending": true,
+      "styleWith": ["p1", "p5"],
+      "reviews": [
+        { "author": "Priya", "rating": 5, "comment": "Simple, flattering, and easy to layer.", "date": "2026-04-10" }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "Performance Crop Jacket",
+      "brand": "Move Lab",
+      "category": "Active",
+      "price": 2699,
+      "originalPrice": 3299,
+      "rating": 4.4,
+      "reviewCount": 63,
+      "colors": ["Sage", "Black"],
+      "sizes": ["S", "M", "L"],
+      "tags": ["active", "jacket", "commute"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Light crop jacket with stretch shell and vented back panel.",
+        "Performance": "Made for workouts, flights, and evening walks.",
+        "Care": "Machine wash gentle."
+      },
+      "shortDescription": "Clean athletic layer with premium finishing.",
+      "deliveryDays": 3,
+      "trending": false,
+      "styleWith": ["p5", "p13"],
+      "reviews": [
+        { "author": "Sana", "rating": 4, "comment": "Looks sleek and packs down small.", "date": "2026-03-22" }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "Structured Overshirt",
+      "brand": "Draft House",
+      "category": "Men",
+      "price": 2599,
+      "originalPrice": 3199,
+      "rating": 4.6,
+      "reviewCount": 114,
+      "colors": ["Forest", "Slate"],
+      "sizes": ["M", "L", "XL"],
+      "tags": ["overshirt", "layering", "trending"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Boxy overshirt with brushed finish and utility pockets.",
+        "Fit": "Relaxed shoulders and slightly cropped body.",
+        "Care": "Dry clean recommended."
+      },
+      "shortDescription": "Clean utility layer with strong shape.",
+      "deliveryDays": 2,
+      "trending": true,
+      "styleWith": ["p4", "p10"],
+      "reviews": [
+        { "author": "Dev", "rating": 5, "comment": "Perfect overshirt for air-conditioned offices.", "date": "2026-04-04" }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "Mono Leather Sneaker",
+      "brand": "Grounded",
+      "category": "Shoes",
+      "price": 3999,
+      "originalPrice": 4699,
+      "rating": 4.7,
+      "reviewCount": 146,
+      "colors": ["White", "Taupe"],
+      "sizes": ["7", "8", "9", "10"],
+      "tags": ["sneaker", "minimal", "premium"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Low-top sneaker with leather upper and cushioned insole.",
+        "Build": "Rubber outsole and padded collar.",
+        "Care": "Use neutral leather cleaner."
+      },
+      "shortDescription": "Versatile premium sneaker that sharpens everyday outfits.",
+      "deliveryDays": 1,
+      "trending": true,
+      "styleWith": ["p3", "p9"],
+      "reviews": [
+        { "author": "Aman", "rating": 5, "comment": "Looks premium and works with almost everything.", "date": "2026-04-09" }
+      ]
+    },
+    {
+      "id": "p11",
+      "name": "Layered Chain Set",
+      "brand": "Atelier Day",
+      "category": "Accessories",
+      "price": 1499,
+      "originalPrice": 1899,
+      "rating": 4.1,
+      "reviewCount": 41,
+      "colors": ["Gold"],
+      "sizes": ["One Size"],
+      "tags": ["jewellery", "elevated", "minimal"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Two-layer plated chain set designed to sit flat and light.",
+        "Materials": "Hypoallergenic plated alloy.",
+        "Care": "Store in dry pouch after use."
+      },
+      "shortDescription": "Small accessory upgrade with low effort.",
+      "deliveryDays": 3,
+      "trending": false,
+      "styleWith": ["p1", "p7"],
+      "reviews": [
+        { "author": "Ishita", "rating": 4, "comment": "Subtle and easy to wear daily.", "date": "2026-03-15" }
+      ]
+    },
+    {
+      "id": "p12",
+      "name": "Contour Blazer",
+      "brand": "Verve Studio",
+      "category": "Workwear",
+      "price": 4299,
+      "originalPrice": 5299,
+      "rating": 4.8,
+      "reviewCount": 91,
+      "colors": ["Oat", "Black"],
+      "sizes": ["S", "M", "L"],
+      "tags": ["blazer", "office", "premium"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Softly tailored blazer with defined shoulder and single-button closure.",
+        "Fit": "Slim through body with a longer line.",
+        "Care": "Dry clean only."
+      },
+      "shortDescription": "Structured layer that keeps the look polished but light.",
+      "deliveryDays": 4,
+      "trending": true,
+      "styleWith": ["p2", "p6"],
+      "reviews": [
+        { "author": "Tanvi", "rating": 5, "comment": "High-quality finish and elegant silhouette.", "date": "2026-04-06" }
+      ]
+    },
+    {
+      "id": "p13",
+      "name": "Studio Flare Leggings",
+      "brand": "Move Lab",
+      "category": "Active",
+      "price": 1599,
+      "originalPrice": 1999,
+      "rating": 4.3,
+      "reviewCount": 77,
+      "colors": ["Espresso", "Black"],
+      "sizes": ["S", "M", "L", "XL"],
+      "tags": ["active", "studio", "flare"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1506629905607-d9b1c8c2a0ef?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Soft flare leggings with high waistband and smooth hand feel.",
+        "Performance": "Low-impact workouts, airport styling, and daily errands.",
+        "Care": "Machine wash cold."
+      },
+      "shortDescription": "Athleisure staple with a cleaner silhouette.",
+      "deliveryDays": 2,
+      "trending": false,
+      "styleWith": ["p8", "p5"],
+      "reviews": [
+        { "author": "Nikita", "rating": 4, "comment": "Very soft fabric and flattering cut.", "date": "2026-03-13" }
+      ]
+    },
+    {
+      "id": "p14",
+      "name": "Canvas Weekender Tote",
+      "brand": "Atelier Day",
+      "category": "Accessories",
+      "price": 1699,
+      "originalPrice": 2199,
+      "rating": 4.4,
+      "reviewCount": 88,
+      "colors": ["Natural", "Ink"],
+      "sizes": ["One Size"],
+      "tags": ["travel", "tote", "everyday"],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80"
+      ],
+      "descriptionSections": {
+        "Overview": "Heavy canvas tote with internal zip pocket and contrast straps.",
+        "Storage": "Fits a 14-inch laptop, bottle, notebook, and small extras.",
+        "Care": "Spot clean with damp cloth."
+      },
+      "shortDescription": "Roomy carryall with a cleaner shape than standard totes.",
+      "deliveryDays": 3,
+      "trending": false,
+      "styleWith": ["p8", "p5"],
+      "reviews": [
+        { "author": "Meera", "rating": 4, "comment": "Good size and sturdy enough for commute.", "date": "2026-04-05" }
+      ]
+    }
+  ]
+}
