@@ -1,6 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Existing Permission -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    
+    <!-- Firebase & Authentication Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    
     <application
-        android:label="fashion_store"
+        android:label="SmartWear"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

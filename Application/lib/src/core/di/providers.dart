@@ -34,6 +34,7 @@ import '../../features/wishlist/presentation/wishlist_controller.dart';
 import '../models/sync_status.dart';
 import '../services/app_network_service.dart';
 import '../services/backend_simulator_service.dart';
+import '../services/firebase_auth_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/mock_api_client.dart';
 import '../services/secure_storage_service.dart';
@@ -48,7 +49,7 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
 final dioProvider = Provider<Dio>((ref) {
   return Dio(
     BaseOptions(
-      baseUrl: 'https://mock.api.moda.local',
+      baseUrl: 'https://mock.api.smartwear.local',
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
     ),
@@ -61,6 +62,10 @@ final localStorageProvider = Provider<LocalStorageService>((ref) {
 
 final secureStorageProvider = Provider<SecureStorageService>((ref) {
   return SecureStorageService();
+});
+
+final firebaseAuthServiceProvider = Provider<FirebaseAuthService>((ref) {
+  return FirebaseAuthService();
 });
 
 final networkServiceProvider = Provider<AppNetworkService>((ref) {
@@ -90,6 +95,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl(
     storage: ref.watch(localStorageProvider),
     secureStorage: ref.watch(secureStorageProvider),
+    firebaseAuthService: ref.watch(firebaseAuthServiceProvider),
   );
 });
 

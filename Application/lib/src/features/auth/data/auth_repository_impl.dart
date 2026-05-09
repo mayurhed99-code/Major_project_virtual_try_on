@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../core/errors/auth_errors.dart';
+import '../../../core/services/firebase_auth_service.dart';
 import '../../../core/services/local_storage_service.dart';
 import '../../../core/services/secure_storage_service.dart';
 import '../domain/app_user.dart';
@@ -9,24 +11,101 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required LocalStorageService storage,
     required SecureStorageService secureStorage,
+    required FirebaseAuthService firebaseAuthService,
   }) : _storage = storage,
-       _secureStorage = secureStorage;
+       _secureStorage = secureStorage,
+       _firebaseAuth = firebaseAuthService;
 
   final LocalStorageService _storage;
   final SecureStorageService _secureStorage;
+  final FirebaseAuthService _firebaseAuth;
+
+  static const String _sessionKey = 'auth_session';
+  static const String _roleKey = 'user_role';
 
   @override
   Future<AppUser?> restoreSession() async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    final token = await _secureStorage.readToken();
-    if (token == null) {
+    try {
+      final token = await _secureStorage.readToken();
+      if (token == null) {
+        return null;
+      }
+
+      // Get user data from local storage
+      final json = _storage.getJsonMap(_sessionKey);
+      if (json == null) {
+        return null;
+      }
+
+      return AppUser.fromJson(json);
+    } catch (e) {
+      // If restoration fails, clear session
+      await signOut();
       return null;
     }
-    final json = _storage.getJsonMap(LocalStorageService.sessionKey);
-    if (json == null) {
-      return null;
+  }
+
+  @override
+  Future<void> sendOtp({required String phoneNumber}) async {
+    try {
+      await _firebaseAuth.sendOTP(phoneNumber: phoneNumber);
+    } catch (e) {
+      rethrow;
     }
-    return AppUser.fromJson(json);
+  }
+
+  @override
+  Future<AppUser> verifyOtpAndSignIn({
+    required String phoneNumber,
+    required String otp,
+    required UserRole selectedRole,
+  }) async {
+    try {
+      // Verify OTP with Firebase
+      final firebaseUser = await _firebaseAuth.verifyOTP(otp: otp);
+
+      // Create AppUser from Firebase user
+      final appUser = AppUser(
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName ?? 'User',
+        email: firebaseUser.email ?? '',
+        phone: phoneNumber,
+        role: selectedRole,
+        photoUrl: firebaseUser.photoURL,
+      );
+
+      // Save session
+      await _saveSession(appUser);
+
+      return appUser;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<AppUser> signInWithGoogle({required UserRole selectedRole}) async {
+    try {
+      // Sign in with Google via Firebase
+      final firebaseUser = await _firebaseAuth.signInWithGoogle();
+
+      // Create AppUser from Firebase user
+      final appUser = AppUser(
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName ?? 'User',
+        email: firebaseUser.email ?? '',
+        phone: firebaseUser.phoneNumber ?? '',
+        role: selectedRole,
+        photoUrl: firebaseUser.photoURL,
+      );
+
+      // Save session
+      await _saveSession(appUser);
+
+      return appUser;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   @override
@@ -34,58 +113,110 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    final user = AppUser(
-      id: 'u_email',
-      name: 'Ananya Mehta',
-      email: email,
-      phone: '+91 98765 43210',
-    );
-    await _storage.setJsonMap(LocalStorageService.sessionKey, user.toJson());
-    await _secureStorage.writeToken(
-      'email_token_${DateTime.now().millisecondsSinceEpoch}',
-    );
-    return user;
-  }
+    try {
+      final firebaseUser = await _firebaseAuth.signInWithEmail(
+        email: email,
+        password: password,
+      );
 
-  @override
-  Future<AppUser> signInWithGoogle() async {
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    const user = AppUser(
-      id: 'u_google',
-      name: 'Ananya Mehta',
-      email: 'ananya.meh@gmail.com',
-      phone: '+91 98765 43210',
-    );
-    await _storage.setJsonMap(LocalStorageService.sessionKey, user.toJson());
-    await _secureStorage.writeToken(
-      'google_token_${DateTime.now().millisecondsSinceEpoch}',
-    );
-    return user;
-  }
+      // For email sign-in, default to User role
+      final appUser = AppUser(
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName ?? 'User',
+        email: firebaseUser.email ?? '',
+        phone: firebaseUser.phoneNumber ?? '',
+        role: UserRole.user,
+        photoUrl: firebaseUser.photoURL,
+      );
 
-  @override
-  Future<AppUser> signInWithPhone({
-    required String phone,
-    required String otp,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-    final user = AppUser(
-      id: 'u_phone',
-      name: 'Ananya Mehta',
-      email: 'ananya.mehta@example.com',
-      phone: phone,
-    );
-    await _storage.setJsonMap(LocalStorageService.sessionKey, user.toJson());
-    await _secureStorage.writeToken(
-      'phone_token_${DateTime.now().millisecondsSinceEpoch}',
-    );
-    return user;
+      await _saveSession(appUser);
+
+      return appUser;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   @override
   Future<void> signOut() async {
-    await _storage.remove(LocalStorageService.sessionKey);
-    await _secureStorage.clearToken();
+    try {
+      await _firebaseAuth.signOut();
+      await _storage.remove(_sessionKey);
+      await _storage.remove(_roleKey);
+      await _secureStorage.clearToken();
+    } catch (e) {
+      // Continue with logout even if Firebase fails
+      await _storage.remove(_sessionKey);
+      await _storage.remove(_roleKey);
+      await _secureStorage.clearToken();
+    }
+  }
+
+  @override
+  Future<void> updateUserRole({
+    required String userId,
+    required UserRole role,
+  }) async {
+    try {
+      _storage.setString(_roleKey, role.value);
+
+      // Update local session if user is logged in
+      final json = _storage.getJsonMap(_sessionKey);
+      if (json != null && json['id'] == userId) {
+        final currentUser = AppUser.fromJson(json);
+        final updatedUser = currentUser.copyWith(role: role);
+        _storage.setJsonMap(_sessionKey, updatedUser.toJson());
+      }
+    } catch (e) {
+      throw AuthException(
+        message: 'Failed to update user role',
+        originalError: e as Exception?,
+      );
+    }
+  }
+
+  @override
+  Future<bool> isPhoneNumberRegistered(String phoneNumber) async {
+    try {
+      // This would typically query your backend/Firebase
+      // For now, return false (can be implemented with Firestore)
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> isEmailRegistered(String email) async {
+    try {
+      // This would typically query your backend/Firebase
+      // For now, return false (can be implemented with Firestore)
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Private helper methods
+
+  Future<void> _saveSession(AppUser user) async {
+    try {
+      // Save user data to local storage
+      _storage.setJsonMap(_sessionKey, user.toJson());
+
+      // Save role
+      _storage.setString(_roleKey, user.role.value);
+
+      // Save auth token
+      final idToken = await _firebaseAuth.getIdToken();
+      if (idToken != null) {
+        await _secureStorage.writeToken(idToken);
+      }
+    } catch (e) {
+      throw AuthException(
+        message: 'Failed to save session',
+        originalError: e as Exception?,
+      );
+    }
   }
 }

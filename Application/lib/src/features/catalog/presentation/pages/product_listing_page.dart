@@ -434,7 +434,6 @@ class _ActiveFiltersWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final chips = <Widget>[
       ...query.brands.map(
         (brand) => _FilterChip(

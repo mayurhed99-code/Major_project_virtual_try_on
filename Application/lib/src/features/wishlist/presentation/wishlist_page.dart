@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/widgets/app_skeleton.dart';
+import '../../../core/theme/smartwear_colors.dart';
+import '../../../core/theme/smartwear_typography.dart';
 import '../../../core/widgets/async_state_view.dart';
-import '../../catalog/presentation/widgets/product_card.dart';
+import '../../catalog/widgets/feed_card.dart';
 import 'wishlist_controller.dart';
 
 class WishlistPage extends ConsumerWidget {
@@ -15,18 +17,16 @@ class WishlistPage extends ConsumerWidget {
     final wishlist = ref.watch(wishlistProductsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Wishlist')),
+      backgroundColor: SmartWearColors.background,
+      appBar: AppBar(
+        title: Text(
+          'AI Pick / Wishlist',
+          style: SmartWearTypography.headings.copyWith(fontSize: 24),
+        ),
+      ),
       body: wishlist.when(
-        loading: () => GridView.builder(
-          padding: const EdgeInsets.all(16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: 0.58,
-          ),
-          itemBuilder: (context, index) => const ProductCardSkeleton(),
-          itemCount: 4,
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: SmartWearColors.secondary),
         ),
         error: (error, stackTrace) => const AsyncStateView(
           message: 'Wishlist is unavailable right now.',
@@ -34,31 +34,37 @@ class WishlistPage extends ConsumerWidget {
         ),
         data: (products) {
           if (products.isEmpty) {
-            return AsyncStateView(
-              message:
-                  'Save products to compare later or buy when the timing is right.',
-              icon: Icons.favorite_border,
-              actionLabel: 'Browse products',
-              onAction: () => context.go('/'),
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    size: 80,
+                    color: SmartWearColors.divider,
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Nothing curated yet.',
+                    style: SmartWearTypography.headings.copyWith(fontSize: 18),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => context.go('/'),
+                    child: const Text('Discover Styles'),
+                  ),
+                ],
+              ),
             );
           }
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final count = constraints.maxWidth > 780 ? 3 : 2;
-              return GridView.builder(
-                padding: const EdgeInsets.all(16),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: count,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 0.58,
-                ),
-                itemBuilder: (context, index) =>
-                    ProductCard(product: products[index]),
-                itemCount: products.length,
-              );
-            },
+          return MasonryGridView.count(
+            padding: const EdgeInsets.all(16).copyWith(bottom: 100),
+            crossAxisCount: 2,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            itemCount: products.length,
+            itemBuilder: (context, index) => FeedCard(product: products[index]),
           );
         },
       ),

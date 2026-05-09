@@ -124,7 +124,7 @@ class CheckoutPage extends ConsumerWidget {
                         _CheckoutStepCard(
                           stepNumber: 3,
                           title: 'Order Summary',
-                          isActive: checkout.selectedAddress != null && checkout.paymentMethod != null,
+                          isActive: checkout.selectedAddress != null,
                           child: _OrderSummaryCard(
                             lines: lines,
                             summary: summary,
@@ -151,10 +151,10 @@ class CheckoutPage extends ConsumerWidget {
                     child: SizedBox(
                       width: double.infinity,
                       height: 56,
-                      child: FilledButton(
-                        onPressed: checkout.selectedAddress == null || checkout.paymentMethod == null
-                            ? null
-                            : () => _placeOrder(context, ref, summary, lines),
+                        child: FilledButton(
+                          onPressed: checkout.selectedAddress == null
+                              ? null
+                              : () => _placeOrder(context, ref, summary, lines),
                         style: FilledButton.styleFrom(
                           backgroundColor: const Color(0xFFE91E63),
                           shape: RoundedRectangleBorder(
@@ -200,46 +200,6 @@ class CheckoutPage extends ConsumerWidget {
       return;
     }
     context.go('/payment-status/${result.order!.id}');
-  }
-}
-
-class _StepCard extends StatelessWidget {
-  const _StepCard({
-    required this.step,
-    required this.title,
-    required this.child,
-  });
-
-  final String step;
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(radius: 14, child: Text(step)),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            child,
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -528,7 +488,9 @@ class _OrderSummaryCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceVariant.withValues(alpha: 0.3),
+            color: theme.colorScheme.surfaceContainerHighest.withValues(
+              alpha: 0.3,
+            ),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(

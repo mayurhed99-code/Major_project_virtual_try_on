@@ -29,7 +29,6 @@ class _AnimatedButtonState extends State<AnimatedButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-  late Animation<double> _shadowAnimation;
 
   bool _isPressed = false;
 
@@ -41,21 +40,12 @@ class _AnimatedButtonState extends State<AnimatedButton>
       vsync: this,
     );
 
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.95,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: DesignConstants.curveSharp,
-    ));
-
-    _shadowAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.8,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: DesignConstants.curveSmooth,
-    ));
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: DesignConstants.curveSharp,
+      ),
+    );
   }
 
   @override
@@ -87,6 +77,14 @@ class _AnimatedButtonState extends State<AnimatedButton>
 
   @override
   Widget build(BuildContext context) {
+    final Color? resolvedBackgroundColor = widget.style?.backgroundColor
+        ?.resolve({});
+    final Color backgroundColor =
+        resolvedBackgroundColor ??
+        (widget.isPrimary
+            ? Theme.of(context).colorScheme.primary
+            : Colors.transparent);
+
     return AnimatedBuilder(
       animation: _animationController,
       builder: (context, child) {
@@ -94,7 +92,9 @@ class _AnimatedButtonState extends State<AnimatedButton>
           scale: _scaleAnimation.value,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(DesignConstants.buttonCornerRadius),
+              borderRadius: BorderRadius.circular(
+                DesignConstants.buttonCornerRadius,
+              ),
               boxShadow: _isPressed
                   ? DesignConstants.shadowsPressed
                   : DesignConstants.shadowsSmall,
@@ -106,18 +106,19 @@ class _AnimatedButtonState extends State<AnimatedButton>
                 onTapDown: _handleTapDown,
                 onTapUp: _handleTapUp,
                 onTapCancel: _handleTapCancel,
-                borderRadius: BorderRadius.circular(DesignConstants.buttonCornerRadius),
+                borderRadius: BorderRadius.circular(
+                  DesignConstants.buttonCornerRadius,
+                ),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: DesignConstants.spacing20,
                     vertical: DesignConstants.spacing14,
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(DesignConstants.buttonCornerRadius),
-                    color: widget.style?.backgroundColor ??
-                        (widget.isPrimary
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.transparent),
+                    borderRadius: BorderRadius.circular(
+                      DesignConstants.buttonCornerRadius,
+                    ),
+                    color: backgroundColor,
                     border: widget.isPrimary
                         ? null
                         : Border.all(
@@ -186,21 +187,16 @@ class _AnimatedIconButtonState extends State<AnimatedIconButton>
       vsync: this,
     );
 
-    _rotationAnimation = Tween<double>(
-      begin: 0.0,
-      end: 0.1,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    ));
+    _rotationAnimation = Tween<double>(begin: 0.0, end: 0.1).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
 
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.9,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: DesignConstants.curveSharp,
-    ));
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.9).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: DesignConstants.curveSharp,
+      ),
+    );
   }
 
   @override
@@ -227,9 +223,12 @@ class _AnimatedIconButtonState extends State<AnimatedIconButton>
                 width: widget.size + 16,
                 height: widget.size + 16,
                 decoration: BoxDecoration(
-                  color: widget.backgroundColor ??
+                  color:
+                      widget.backgroundColor ??
                       Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(DesignConstants.radiusSmall),
+                  borderRadius: BorderRadius.circular(
+                    DesignConstants.radiusSmall,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.1),
@@ -238,11 +237,12 @@ class _AnimatedIconButtonState extends State<AnimatedIconButton>
                     ),
                   ],
                 ),
-                child: Icon(
-                  widget.icon as IconData,
-                  size: widget.size,
-                  color: widget.foregroundColor ??
-                      Theme.of(context).colorScheme.onSurface,
+                child: Center(
+                  child: SizedBox(
+                    width: widget.size,
+                    height: widget.size,
+                    child: widget.icon,
+                  ),
                 ),
               ),
             ),
@@ -286,21 +286,20 @@ class _SlideInAnimationState extends State<SlideInAnimation>
       vsync: this,
     );
 
-    _slideAnimation = Tween<Offset>(
-      begin: widget.offset,
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: DesignConstants.curveSmooth,
-    ));
+    _slideAnimation = Tween<Offset>(begin: widget.offset, end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: DesignConstants.curveSmooth,
+          ),
+        );
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: DesignConstants.curveDefault,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: DesignConstants.curveDefault,
+      ),
+    );
 
     // Start animation after delay
     Future.delayed(widget.delay, () {

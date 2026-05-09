@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-import '../../../../core/utils/debouncer.dart';
-import '../controllers/search_controller.dart';
+import '../../../../core/di/providers.dart';
+import '../../../../core/theme/smartwear_colors.dart';
+import '../../../../core/theme/smartwear_typography.dart';
 import '../../domain/catalog_state_models.dart';
+import '../controllers/product_list_controller.dart';
+import '../../widgets/feed_card.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -14,390 +17,394 @@ class SearchPage extends ConsumerStatefulWidget {
 }
 
 class _SearchPageState extends ConsumerState<SearchPage> {
-  final _controller = TextEditingController();
-  final _debouncer = Debouncer(delay: const Duration(milliseconds: 400));
+  final _searchController = TextEditingController();
+  bool _isGridView = true;
+  ProductQuery _currentQuery = const ProductQuery();
+
+  final List<String> _trending = [
+    'Y2K',
+    'Oversized',
+    'Cargo',
+    'Streetwear',
+    'Sneakers',
+  ];
 
   @override
   void dispose() {
-    _controller.dispose();
-    _debouncer.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
+  Future<void> _onSearchSubmit(String value) async {
+    final trimmed = value.trim();
+    setState(() {
+      _currentQuery = _currentQuery.copyWith(
+        page: 1,
+        search: trimmed.isEmpty ? null : trimmed,
+        clearSearch: trimmed.isEmpty,
+      );
+    });
+
+    if (trimmed.isNotEmpty) {
+      await ref.read(catalogRepositoryProvider).saveSearchQuery(trimmed);
+    }
+  }
+
+  void _showFilterSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return _FilterSheet(
+          currentQuery: _currentQuery,
+          onApply: (newQuery) {
+            setState(() {
+              _currentQuery = newQuery.copyWith(page: 1);
+            });
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(searchControllerProvider);
+    final listingAsync = ref.watch(productListControllerProvider(_currentQuery));
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
-      appBar: AppBar(
-        title: Text(
-          'Search',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-        children: [
-          // Modern Search Bar
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: TextField(
-              controller: _controller,
-              textInputAction: TextInputAction.search,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Search for brands, styles & more...',
-                hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w400,
-                ),
-                prefixIcon: Container(
-                  padding: const EdgeInsets.all(12),
-                  child: Icon(
-                    Icons.search_rounded,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: 24,
-                  ),
-                ),
-                suffixIcon: _controller.text.isEmpty
-                    ? Container(
-                        padding: const EdgeInsets.all(12),
-                        child: Icon(
-                          Icons.mic_rounded,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: 24,
-                        ),
-                      )
-                    : IconButton(
-                        onPressed: () {
-                          _controller.clear();
-                          ref
-                              .read(searchControllerProvider.notifier)
-                              .updateQuery('');
-                          setState(() {});
-                        },
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-              ),
-              onChanged: (value) {
-                setState(() {});
-                _debouncer.run(
-                  () => ref
-                      .read(searchControllerProvider.notifier)
-                      .updateQuery(value),
-                );
-              },
-              onSubmitted: _submitSearch,
-            ),
-          ),
-          const SizedBox(height: 24),
-          if (_controller.text.trim().isEmpty) ...[
-            _SearchSection(
-              title: 'Recent searches',
-              subtitle: 'Quick ways back into the catalog',
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: state.recentSearches
-                    .map(
-                      (item) => _SearchChip(
-                        label: item,
-                        onTap: () => _submitSearch(item),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            _SearchSection(
-              title: 'Trending searches',
-              subtitle: 'Shaped by marketplace demand and your own history',
+      backgroundColor: SmartWearColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Column(
-                children: state.suggestions
-                    .take(5)
-                    .map(
-                      (suggestion) => _TrendingSuggestionTile(
-                        suggestion: suggestion,
-                        onTap: () => _submitSearch(suggestion.label),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-          ] else ...[
-            _SearchSection(
-              title: 'Suggested for "${_controller.text.trim()}"',
-              subtitle: state.isLoading
-                  ? 'Looking up relevant terms...'
-                  : 'Fuzzy search is enabled for small typos',
-              child: state.suggestions.isEmpty && !state.isLoading
-                  ? const ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('No suggestions yet'),
-                    )
-                  : Column(
-                      children: state.suggestions
-                          .map(
-                            (suggestion) => ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                suggestion.source == 'Trending'
-                                    ? Icons.trending_up_rounded
-                                    : Icons.north_west_rounded,
-                              ),
-                              title: _SuggestionLabel(
-                                label: suggestion.label,
-                                highlight: suggestion.highlight,
-                              ),
-                              subtitle: Text(suggestion.source),
-                              onTap: () => _submitSearch(suggestion.label),
-                            ),
-                          )
-                          .toList(),
-                    ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Future<void> _submitSearch(String value) async {
-    final query = value.trim();
-    if (query.isEmpty) {
-      return;
-    }
-    await ref.read(searchControllerProvider.notifier).saveSearch(query);
-    if (!mounted) {
-      return;
-    }
-    context.push('/listing?search=${Uri.encodeComponent(query)}');
-  }
-}
-
-class _SearchSection extends StatelessWidget {
-  const _SearchSection({
-    required this.title,
-    required this.subtitle,
-    required this.child,
-  });
-
-  final String title;
-  final String subtitle;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF212121),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 16),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchChip extends StatelessWidget {
-  const _SearchChip({
-    required this.label,
-    required this.onTap,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceVariant.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: theme.colorScheme.outline.withValues(alpha: 0.2),
-          ),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TrendingSuggestionTile extends StatelessWidget {
-  const _TrendingSuggestionTile({
-    required this.suggestion,
-    required this.onTap,
-  });
-
-  final SearchSuggestion suggestion;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFA500).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.trending_up_rounded,
-                    color: const Color(0xFFFFA500),
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        suggestion.label,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        'What are you looking for?',
+                        style: SmartWearTypography.headings.copyWith(
+                          fontSize: 22,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        suggestion.source,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _isGridView = !_isGridView;
+                          });
+                        },
+                        icon: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          transitionBuilder: (child, anim) =>
+                              RotationTransition(
+                                turns: child.key == const ValueKey('grid')
+                                    ? Tween<double>(
+                                        begin: 0.5,
+                                        end: 1,
+                                      ).animate(anim)
+                                    : Tween<double>(
+                                        begin: 1,
+                                        end: 0.5,
+                                      ).animate(anim),
+                                child: FadeTransition(
+                                  opacity: anim,
+                                  child: child,
+                                ),
+                              ),
+                          child: Icon(
+                            _isGridView ? Icons.view_list : Icons.grid_view,
+                            key: ValueKey(_isGridView ? 'list' : 'grid'),
+                            color: SmartWearColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 16,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: _onSearchSubmit,
+                          style: SmartWearTypography.body,
+                          decoration: InputDecoration(
+                            hintText: 'Search products, brands, vibes...',
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: SmartWearColors.secondary,
+                            ),
+                            suffixIcon: _searchController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      _onSearchSubmit('');
+                                    },
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: SmartWearColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: IconButton(
+                          onPressed: _showFilterSheet,
+                          icon: const Icon(Icons.tune),
+                          color: SmartWearColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Text(
+                        'Trending: ',
+                        style: SmartWearTypography.body.copyWith(
+                          color: SmartWearColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Expanded(
+                        child: SizedBox(
+                          height: 24,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _trending.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(width: 8),
+                            itemBuilder: (context, index) {
+                              return GestureDetector(
+                                onTap: () {
+                                  _searchController.text = _trending[index];
+                                  _onSearchSubmit(_trending[index]);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: SmartWearColors.surface,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: SmartWearColors.divider,
+                                      width: 0.5,
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    _trending[index],
+                                    style: SmartWearTypography.body.copyWith(
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
+            const Divider(),
+            Expanded(
+              child: listingAsync.when(
+                loading: () => const Center(
+                  child: CircularProgressIndicator(
+                    color: SmartWearColors.secondary,
+                  ),
+                ),
+                error: (err, stack) => Center(child: Text('Error: $err')),
+                data: (state) {
+                  final products = state.products;
+
+                  if (products.isEmpty) {
+                    return _EmptyState(
+                      onTrySuggestion: (suggestion) {
+                        _searchController.text = suggestion;
+                        _onSearchSubmit(suggestion);
+                      },
+                    );
+                  }
+
+                  if (!_isGridView) {
+                    return ListView.separated(
+                      padding: const EdgeInsets.all(16).copyWith(bottom: 100),
+                      itemCount: products.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 16),
+                      itemBuilder: (context, index) {
+                        return SizedBox(
+                          height: 140,
+                          child: FeedCard(product: products[index]),
+                        );
+                      },
+                    );
+                  }
+
+                  return MasonryGridView.count(
+                    padding: const EdgeInsets.all(16).copyWith(bottom: 100),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      return FeedCard(product: products[index]);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _SuggestionLabel extends StatelessWidget {
-  const _SuggestionLabel({required this.label, this.highlight});
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.onTrySuggestion});
 
-  final String label;
-  final String? highlight;
+  final ValueChanged<String> onTrySuggestion;
 
   @override
   Widget build(BuildContext context) {
-    final query = highlight?.trim();
-    if (query == null || query.isEmpty) {
-      return Text(label);
-    }
-    final lowerLabel = label.toLowerCase();
-    final lowerQuery = query.toLowerCase();
-    final index = lowerLabel.indexOf(lowerQuery);
-    if (index == -1) {
-      return Text(label);
-    }
-    return RichText(
-      text: TextSpan(
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          TextSpan(text: label.substring(0, index)),
-          TextSpan(
-            text: label.substring(index, index + query.length),
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w800,
-            ),
+          Icon(
+            Icons.category_outlined,
+            size: 80,
+            color: SmartWearColors.divider,
           ),
-          TextSpan(text: label.substring(index + query.length)),
+          const SizedBox(height: 24),
+          Text(
+            'Nothing found. Try a vibe instead.',
+            style: SmartWearTypography.headings.copyWith(fontSize: 18),
+          ),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 8,
+            children: [
+              ActionChip(
+                label: const Text('Try: Y2K'),
+                onPressed: () => onTrySuggestion('Y2K'),
+                backgroundColor: SmartWearColors.surface,
+                side: BorderSide.none,
+                labelStyle: SmartWearTypography.body,
+              ),
+              ActionChip(
+                label: const Text('Try: Oversized'),
+                onPressed: () => onTrySuggestion('Oversized'),
+                backgroundColor: SmartWearColors.surface,
+                side: BorderSide.none,
+                labelStyle: SmartWearTypography.body,
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet({required this.currentQuery, required this.onApply});
+
+  final ProductQuery currentQuery;
+  final ValueChanged<ProductQuery> onApply;
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late ProductQuery _query;
+  late RangeValues _priceRange;
+
+  @override
+  void initState() {
+    super.initState();
+    _query = widget.currentQuery;
+    _priceRange = RangeValues(
+      _query.minPrice ?? 0,
+      _query.maxPrice ?? 10000,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Filters', style: SmartWearTypography.headings),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Price Range',
+              style: SmartWearTypography.headings.copyWith(fontSize: 16),
+            ),
+            RangeSlider(
+              values: _priceRange,
+              min: 0,
+              max: 10000,
+              divisions: 100,
+              labels: RangeLabels(
+                'Rs. ${_priceRange.start.toInt()}',
+                'Rs. ${_priceRange.end.toInt()}',
+              ),
+              onChanged: (values) {
+                setState(() => _priceRange = values);
+              },
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  widget.onApply(
+                    _query.copyWith(
+                      minPrice: _priceRange.start,
+                      maxPrice: _priceRange.end,
+                    ),
+                  );
+                  Navigator.pop(context);
+                },
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: const Text('Apply Filters'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

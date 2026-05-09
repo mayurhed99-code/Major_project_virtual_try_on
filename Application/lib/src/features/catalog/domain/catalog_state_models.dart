@@ -2,7 +2,7 @@ import 'product.dart';
 
 enum ProductSort { popularity, priceLowHigh, newest }
 
-enum ProductInteractionType { view, click, cartAdd, wishlistAdd, searchSelect }
+enum ProductInteractionType { view, click, cartAdd, wishlistAdd, searchSelect, tryOn }
 
 class ProductQuery {
   const ProductQuery({

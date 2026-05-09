@@ -28,6 +28,7 @@ class BackendSimulatorService {
   static const trendingQueriesKey = 'remote_trending_queries';
   static const interactionLogKey = 'interaction_log';
   static const paymentAttemptsKey = 'payment_attempts';
+  static const triedOnKey = 'tried_on_products';
 
   Future<List<CartItem>> fetchCart() async {
     await _simulateNetworkDelay();
@@ -96,6 +97,22 @@ class BackendSimulatorService {
       interactionLogKey,
       interactions.take(80).map((item) => item.toJson()).toList(),
     );
+
+    // Also maintain a separate tried-on product list for recommendations.
+    if (record.type == ProductInteractionType.tryOn) {
+      final triedOn = _storage.getStringList(triedOnKey);
+      triedOn.remove(record.productId);
+      triedOn.insert(0, record.productId);
+      await _storage.setStringList(
+        triedOnKey,
+        triedOn.take(30).toList(),
+      );
+    }
+  }
+
+  /// Returns product IDs the user has virtually tried on (most recent first).
+  List<String> getTriedOnProductIds() {
+    return _storage.getStringList(triedOnKey);
   }
 
   Future<List<AppAddress>> fetchAddresses() async {
@@ -393,7 +410,7 @@ class BackendSimulatorService {
     final seeded = [
       AppNotification(
         id: 'n_welcome',
-        title: 'Welcome to Moda',
+        title: 'Welcome to SmartWear',
         body:
             'Cleaner fashion discovery, smarter recommendations, less clutter.',
         type: AppNotificationType.offer,
@@ -495,7 +512,7 @@ class BackendSimulatorService {
           : const AppAddress(
               id: 'seed_address',
               title: 'Home',
-              recipient: 'Moda Member',
+              recipient: 'SmartWear Member',
               line1: 'Unknown address',
               line2: '',
               city: 'Bengaluru',
@@ -508,7 +525,7 @@ class BackendSimulatorService {
         OrderItemSnapshot(
           productId: summary.productId,
           name: 'Saved item',
-          brand: 'Moda',
+          brand: 'SmartWear',
           imageUrl: '',
           size: 'M',
           quantity: 1,

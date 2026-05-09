@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/providers.dart';
+import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
 import '../../features/cart/presentation/cart_page.dart';
 import '../../features/cart/presentation/checkout_page.dart';
@@ -19,6 +20,8 @@ import '../../features/profile/presentation/pages/address_book_page.dart';
 import '../../features/profile/presentation/pages/address_form_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
 import '../../features/shell/presentation/shell_page.dart';
+import '../../features/catalog/try_on/try_on_page.dart';
+import '../../features/catalog/presentation/pages/outfit_story_viewer.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/wishlist/presentation/wishlist_page.dart';
 
@@ -35,6 +38,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/sign-in',
         builder: (context, state) => const SignInPage(),
+      ),
+      // Admin Dashboard (admin-only)
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminDashboardPlaceholder(),
       ),
       ShellRoute(
         builder: (context, state, child) =>
@@ -99,25 +107,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             AddressFormPage(initialAddress: state.extra as AppAddress?),
       ),
+      GoRoute(
+        path: '/try-on/:productId',
+        builder: (context, state) =>
+            TryOnPage(productId: state.pathParameters['productId']!),
+      ),
+      GoRoute(
+        path: '/story/:storyId',
+        builder: (context, state) =>
+            OutfitStoryViewer(storyId: state.pathParameters['storyId']!),
+      ),
     ],
     redirect: (context, state) {
       final isLoading = authState.isLoading;
-      final isSignedIn = authState.valueOrNull != null;
-      final isAuthRoute = state.matchedLocation == '/sign-in';
-      final isSplash = state.matchedLocation == '/splash';
+      final user = authState.valueOrNull;
+      final isSignedIn = user != null;
+      final location = state.matchedLocation;
 
+      // Show splash while loading
       if (isLoading) {
-        return isSplash ? null : '/splash';
+        return location == '/splash' ? null : '/splash';
       }
 
+      // Not signed in - redirect to sign-in (except already on sign-in)
       if (!isSignedIn) {
-        return isAuthRoute ? null : '/sign-in';
+        return location == '/sign-in' ? null : '/sign-in';
       }
 
-      if (isSplash || isAuthRoute) {
+      // Signed in but on splash or sign-in - go to home
+      if (location == '/splash' || location == '/sign-in') {
         return '/';
       }
 
+      // Role-based access control
+      if (location.startsWith('/admin')) {
+        // Only admins can access admin routes
+        if (user.role != UserRole.admin) {
+          return '/'; // Redirect to home for non-admins
+        }
+      }
+
+      // Allow other routes
       return null;
     },
   );
@@ -129,5 +159,47 @@ class SplashGatePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SplashPage();
+  }
+}
+
+/// Placeholder for Admin Dashboard
+/// This is where admin-specific features like analytics, user management, etc.
+/// would be implemented in the future
+class AdminDashboardPlaceholder extends StatelessWidget {
+  const AdminDashboardPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Admin Dashboard')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.admin_panel_settings,
+              size: 64,
+              color: Theme.of(context).primaryColor,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Admin Dashboard',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Analytics, user management, and more features coming soon',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            FilledButton.icon(
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.arrow_back),
+              label: const Text('Go Back'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

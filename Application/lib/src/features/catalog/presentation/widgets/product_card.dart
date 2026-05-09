@@ -8,6 +8,7 @@ import '../../../../core/design/design_constants.dart';
 import '../../../../core/di/providers.dart';
 import '../../domain/catalog_state_models.dart';
 import '../../domain/product.dart';
+import '../../try_on/camera_permission_helper.dart';
 
 class ProductCard extends ConsumerWidget {
   const ProductCard({
@@ -72,7 +73,7 @@ class ProductCard extends ConsumerWidget {
                             topLeft: Radius.circular(DesignConstants.cardCornerRadius),
                             topRight: Radius.circular(DesignConstants.cardCornerRadius),
                           ),
-                          color: theme.colorScheme.surfaceVariant.withValues(
+                          color: theme.colorScheme.surfaceContainerHighest.withValues(
                             alpha: 0.1,
                           ),
                         ),
@@ -85,7 +86,7 @@ class ProductCard extends ConsumerWidget {
                             imageUrl: product.imageUrls.first,
                             fit: BoxFit.cover,
                             placeholder: (context, url) => Container(
-                              color: theme.colorScheme.surfaceVariant.withValues(
+                              color: theme.colorScheme.surfaceContainerHighest.withValues(
                                 alpha: 0.1,
                               ),
                               child: Center(
@@ -97,7 +98,7 @@ class ProductCard extends ConsumerWidget {
                               ),
                             ),
                             errorWidget: (context, url, error) => Container(
-                              color: theme.colorScheme.surfaceVariant.withValues(
+                              color: theme.colorScheme.surfaceContainerHighest.withValues(
                                 alpha: 0.1,
                               ),
                               child: Center(
@@ -202,6 +203,32 @@ class ProductCard extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    // Try On Camera Button - Bottom Right
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: GestureDetector(
+                        onTap: () => requestCameraAndNavigate(
+                          context,
+                          product.id,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.9,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: DesignConstants.shadowsSmall,
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_outlined,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

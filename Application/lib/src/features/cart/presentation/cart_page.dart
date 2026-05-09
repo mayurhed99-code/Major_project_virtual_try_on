@@ -2,10 +2,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
-import '../../../core/design/design_constants.dart';
 import '../../../core/di/providers.dart';
+import '../../../core/theme/smartwear_colors.dart';
+import '../../../core/theme/smartwear_typography.dart';
 import '../../../core/widgets/async_state_view.dart';
 import 'cart_controller.dart';
 
@@ -14,164 +14,183 @@ class CartPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lines = ref.watch(cartLinesProvider);
+    final linesAsync = ref.watch(cartLinesProvider);
     final summary = ref.watch(cartSummaryProvider);
-    final formatter = NumberFormat.currency(symbol: 'Rs. ', decimalDigits: 0);
-    final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: SmartWearColors.background,
       appBar: AppBar(
         title: Text(
-          'My Cart (${lines.when(data: (items) => items.fold<int>(0, (sum, item) => sum + item.item.quantity), loading: () => 0, error: (_, __) => 0)})',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          'Your Cart',
+          style: SmartWearTypography.headings.copyWith(fontSize: 24),
         ),
-        elevation: 0,
-        backgroundColor: theme.colorScheme.surface,
       ),
-      backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.5),
-      body: lines.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator.adaptive()),
-        error: (error, stackTrace) => const AsyncStateView(
+      body: linesAsync.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: SmartWearColors.secondary),
+        ),
+        error: (error, stack) => const AsyncStateView(
           message: 'Cart is unavailable right now.',
-          icon: Icons.shopping_bag_outlined,
+          icon: Icons.error_outline,
         ),
         data: (items) {
           if (items.isEmpty) {
-            return AsyncStateView(
-              message: 'Your cart is empty.\nStart adding your favorites!',
-              icon: Icons.remove_shopping_cart_outlined,
-              actionLabel: 'Continue Shopping',
-              onAction: () => context.go('/'),
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 80,
+                    color: SmartWearColors.divider,
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Your cart is empty',
+                    style: SmartWearTypography.headings.copyWith(fontSize: 18),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => context.go('/'),
+                    child: const Text('Start Shopping'),
+                  ),
+                ],
+              ),
             );
           }
 
           return Column(
             children: [
-              // Cart Items
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(DesignConstants.spacing16),
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16).copyWith(bottom: 100),
                   itemCount: items.length,
+                  separatorBuilder: (context, index) => const Divider(),
                   itemBuilder: (context, index) {
                     final line = items[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: DesignConstants.spacing16),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(DesignConstants.cardCornerRadius),
-                        boxShadow: DesignConstants.shadowsSmall,
+                    return Dismissible(
+                      key: ValueKey('${line.item.productId}-${line.item.size}'),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        color: SmartWearColors.accent,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 24),
+                        child: const Icon(Icons.delete, color: Colors.white),
                       ),
+                      onDismissed: (_) {
+                        ref
+                            .read(cartControllerProvider.notifier)
+                            .removeProduct(
+                              line.product.id,
+                              size: line.item.size,
+                            );
+                      },
                       child: Padding(
-                        padding: const EdgeInsets.all(DesignConstants.spacing16),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Product Image
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(DesignConstants.radiusMedium),
-                                boxShadow: DesignConstants.shadowsSubtle,
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(DesignConstants.radiusMedium),
-                                child: CachedNetworkImage(
-                                  imageUrl: line.product.imageUrls.first,
-                                  width: 90,
-                                  height: 120,
-                                  fit: BoxFit.cover,
-                                  placeholder: (context, url) => Container(
-                                    color: theme.colorScheme.surfaceVariant.withValues(alpha: 0.3),
-                                    child: Icon(
-                                      Icons.image_outlined,
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: CachedNetworkImage(
+                                imageUrl: line.product.imageUrls.first,
+                                width: 80,
+                                height: 100,
+                                fit: BoxFit.cover,
                               ),
                             ),
-                            const SizedBox(width: DesignConstants.spacing16),
-                            
-                            // Product Details
+                            const SizedBox(width: 16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // Brand
                                   Text(
                                     line.product.brand.toUpperCase(),
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.8,
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                    style: SmartWearTypography.body.copyWith(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: SmartWearColors.textSecondary,
                                     ),
                                   ),
-                                  const SizedBox(height: DesignConstants.spacing4),
-                                  
-                                  // Product Name
+                                  const SizedBox(height: 4),
                                   Text(
                                     line.product.name,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w700,
+                                    style: SmartWearTypography.headings.copyWith(
                                       fontSize: 14,
-                                      height: 1.2,
                                     ),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(height: DesignConstants.spacing8),
-                                  
-                                  // Size Badge
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.surfaceVariant.withValues(alpha: 0.5),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      'Size: ${line.item.size}',
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Size: ${line.item.size}',
+                                    style: SmartWearTypography.body.copyWith(
+                                      fontSize: 12,
+                                      color: SmartWearColors.textSecondary,
                                     ),
                                   ),
-                                  const SizedBox(height: DesignConstants.spacing12),
-                                  
-                                  // Price Row
+                                  const SizedBox(height: 8),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        formatter.format(line.lineTotal),
-                                        style: theme.textTheme.titleLarge?.copyWith(
-                                          fontWeight: FontWeight.w800,
+                                        'Rs. ${line.lineTotal.toInt()}',
+                                        style: SmartWearTypography.price.copyWith(
                                           fontSize: 16,
-                                          color: const Color(0xFF212121),
+                                          color: SmartWearColors.secondary,
                                         ),
                                       ),
-                                      
-                                      // Quantity Stepper
-                                      _QuantityStepper(
-                                        quantity: line.item.quantity,
-                                        onDecrement: () => ref
-                                            .read(cartControllerProvider.notifier)
-                                            .updateQuantity(
-                                              line.item,
-                                              line.item.quantity - 1,
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: () {
+                                              if (line.item.quantity > 1) {
+                                                ref
+                                                    .read(
+                                                      cartControllerProvider
+                                                          .notifier,
+                                                    )
+                                                    .updateQuantity(
+                                                      line.item,
+                                                      line.item.quantity - 1,
+                                                    );
+                                              }
+                                            },
+                                            icon: const Icon(
+                                              Icons.remove,
+                                              size: 16,
                                             ),
-                                        onIncrement: () => ref
-                                            .read(cartControllerProvider.notifier)
-                                            .updateQuantity(
-                                              line.item,
-                                              line.item.quantity + 1,
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Text(
+                                            '${line.item.quantity}',
+                                            style: SmartWearTypography.data
+                                                .copyWith(fontSize: 14),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          IconButton(
+                                            onPressed: () {
+                                              ref
+                                                  .read(
+                                                    cartControllerProvider
+                                                        .notifier,
+                                                  )
+                                                  .updateQuantity(
+                                                    line.item,
+                                                    line.item.quantity + 1,
+                                                  );
+                                            },
+                                            icon: const Icon(
+                                              Icons.add,
+                                              size: 16,
                                             ),
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -185,81 +204,62 @@ class CartPage extends ConsumerWidget {
                   },
                 ),
               ),
-              
-              // Bottom Summary Section
               Container(
+                padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 20,
-                      offset: const Offset(0, -5),
+                  color: SmartWearColors.surface,
+                  border: const Border(
+                    top: BorderSide(
+                      color: SmartWearColors.divider,
+                      width: 0.5,
                     ),
-                  ],
+                  ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(DesignConstants.spacing20),
+                child: SafeArea(
+                  top: false,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Price Summary
-                      Container(
-                        padding: const EdgeInsets.all(DesignConstants.spacing16),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceVariant.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(DesignConstants.cardCornerRadius),
-                        ),
-                        child: Column(
-                          children: [
-                            _PriceRow(
-                              label: 'Subtotal',
-                              value: formatter.format(summary.subtotal),
-                              theme: theme,
-                            ),
-                            const SizedBox(height: DesignConstants.spacing8),
-                            _PriceRow(
-                              label: 'Discount',
-                              value: '- ${formatter.format(summary.discount)}',
-                              theme: theme,
-                              isDiscount: true,
-                            ),
-                            const SizedBox(height: DesignConstants.spacing8),
-                            _PriceRow(
-                              label: 'Delivery',
-                              value: summary.deliveryFee == 0
-                                  ? 'FREE'
-                                  : formatter.format(summary.deliveryFee),
-                              theme: theme,
-                            ),
-                            const Divider(height: DesignConstants.spacing20),
-                            _PriceRow(
-                              label: 'Total',
-                              value: formatter.format(summary.total),
-                              theme: theme,
-                              isTotal: true,
-                            ),
-                          ],
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Subtotal', style: SmartWearTypography.body),
+                          Text(
+                            'Rs. ${summary.subtotal.toInt()}',
+                            style: SmartWearTypography.price,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: DesignConstants.spacing20),
-                      
-                      // Checkout Button
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Delivery', style: SmartWearTypography.body),
+                          Text(
+                            summary.deliveryFee == 0
+                                ? 'FREE'
+                                : 'Rs. ${summary.deliveryFee.toInt()}',
+                            style: SmartWearTypography.price.copyWith(
+                              color: summary.deliveryFee == 0
+                                  ? SmartWearColors.secondary
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
-                        height: 56,
                         child: FilledButton(
                           onPressed: () => context.push('/checkout'),
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFE91E63),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(DesignConstants.radiusPill),
-                            ),
+                            backgroundColor: SmartWearColors.accent,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
                           child: Text(
-                            'Proceed to Checkout',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                            'Checkout • Rs. ${summary.total.toInt()}',
+                            style: SmartWearTypography.headings.copyWith(
                               color: Colors.white,
                             ),
                           ),
@@ -273,140 +273,6 @@ class CartPage extends ConsumerWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _QuantityStepper extends StatelessWidget {
-  const _QuantityStepper({
-    required this.quantity,
-    required this.onDecrement,
-    required this.onIncrement,
-  });
-
-  final int quantity;
-  final VoidCallback onDecrement;
-  final VoidCallback onIncrement;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.3),
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Decrement Button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(8),
-                bottomLeft: Radius.circular(8),
-              ),
-              onTap: onDecrement,
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.remove_rounded,
-                  size: 16,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-          Container(
-            width: 40,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              border: Border.symmetric(
-                vertical: BorderSide(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                  width: 1,
-                ),
-              ),
-            ),
-            child: Text(
-              '$quantity',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          // Increment Button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(8),
-                bottomRight: Radius.circular(8),
-              ),
-              onTap: onIncrement,
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 16,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PriceRow extends StatelessWidget {
-  const _PriceRow({
-    required this.label,
-    required this.value,
-    required this.theme,
-    this.isDiscount = false,
-    this.isTotal = false,
-  });
-
-  final String label;
-  final String value;
-  final ThemeData theme;
-  final bool isDiscount;
-  final bool isTotal;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
-            fontSize: isTotal ? 15 : 13,
-          ),
-        ),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
-            color: isDiscount ? theme.colorScheme.primary : null,
-            fontSize: isTotal ? 16 : 13,
-          ),
-        ),
-      ],
     );
   }
 }

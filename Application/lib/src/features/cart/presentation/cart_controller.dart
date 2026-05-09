@@ -95,6 +95,17 @@ class CartController extends AsyncNotifier<List<CartItem>> {
     await _sync(current);
   }
 
+  Future<void> removeProduct(String productId, {required String size}) async {
+    final current = [...(state.valueOrNull ?? <CartItem>[])];
+    current.removeWhere(
+      (item) => item.productId == productId && item.size == size,
+    );
+
+    state = AsyncData(current);
+    await ref.read(cartRepositoryProvider).persistLocal(current);
+    await _sync(current);
+  }
+
   Future<void> clearCart() async {
     await ref.read(cartRepositoryProvider).clearCart();
     state = const AsyncData(<CartItem>[]);

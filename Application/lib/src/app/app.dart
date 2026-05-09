@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/di/providers.dart';
 import 'router/app_router.dart';
-import 'theme/app_theme.dart';
+import '../core/theme/smartwear_theme.dart';
 
 class FashionStoreApp extends ConsumerWidget {
   const FashionStoreApp({super.key});
@@ -14,10 +14,10 @@ class FashionStoreApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'Moda',
+      title: 'SmartWear',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: SmartWearTheme.dark(),
+      darkTheme: SmartWearTheme.dark(),
       themeMode: themeMode,
       routerConfig: router,
     );
