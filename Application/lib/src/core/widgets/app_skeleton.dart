@@ -1,44 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-class AppSkeleton extends StatelessWidget {
-  const AppSkeleton({super.key, required this.child});
+import '../theme/smartwear_colors.dart';
+import '../design/design_constants.dart';
 
-  final Widget child;
+/// Warm-toned skeleton loading placeholder with shimmer effect.
+class AppSkeleton extends StatelessWidget {
+  const AppSkeleton({
+    super.key,
+    this.width,
+    this.height = 16,
+    this.borderRadius,
+    this.margin,
+  });
+
+  final double? width;
+  final double height;
+  final double? borderRadius;
+  final EdgeInsets? margin;
+
+  /// Creates a product card skeleton placeholder.
+  factory AppSkeleton.productCard() {
+    return const _ProductCardSkeleton();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).brightness == Brightness.dark
-        ? Colors.white10
-        : Colors.black12;
-
     return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: base.withValues(alpha: 0.45),
-      child: child,
+      baseColor: SmartWearColors.shimmerBase,
+      highlightColor: SmartWearColors.shimmerHighlight,
+      child: Container(
+        width: width,
+        height: height,
+        margin: margin,
+        decoration: BoxDecoration(
+          color: SmartWearColors.shimmerBase,
+          borderRadius: BorderRadius.circular(
+            borderRadius ?? DesignConstants.radiusSmall,
+          ),
+        ),
+      ),
     );
   }
 }
 
-class ProductCardSkeleton extends StatelessWidget {
-  const ProductCardSkeleton({super.key});
+class _ProductCardSkeleton extends AppSkeleton {
+  const _ProductCardSkeleton() : super(height: 0);
 
   @override
   Widget build(BuildContext context) {
-    return AppSkeleton(
+    return Shimmer.fromColors(
+      baseColor: SmartWearColors.shimmerBase,
+      highlightColor: SmartWearColors.shimmerHighlight,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          color: SmartWearColors.cardColor,
+          borderRadius: BorderRadius.circular(DesignConstants.cardCornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            // Image placeholder
+            Container(
+              height: 180,
+              decoration: BoxDecoration(
+                color: SmartWearColors.shimmerBase,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(DesignConstants.cardCornerRadius),
                 ),
               ),
             ),
@@ -47,11 +75,32 @@ class ProductCardSkeleton extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(height: 12, width: 80, color: Colors.white),
-                  const SizedBox(height: 10),
-                  Container(height: 12, width: 140, color: Colors.white),
-                  const SizedBox(height: 10),
-                  Container(height: 12, width: 90, color: Colors.white),
+                  Container(
+                    height: 10,
+                    width: 60,
+                    decoration: BoxDecoration(
+                      color: SmartWearColors.shimmerBase,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 12,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: SmartWearColors.shimmerBase,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 14,
+                    width: 80,
+                    decoration: BoxDecoration(
+                      color: SmartWearColors.shimmerBase,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -59,5 +108,15 @@ class ProductCardSkeleton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Public-facing product card skeleton for use in listing pages.
+class ProductCardSkeleton extends StatelessWidget {
+  const ProductCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSkeleton.productCard();
   }
 }

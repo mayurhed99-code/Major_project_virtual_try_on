@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/data/auth_repository_impl.dart';
+import '../../features/auth/data/demo_auth_repository.dart';
 import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/auth_controller.dart';
@@ -92,12 +94,31 @@ final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  // Auto-detect if Firebase has real credentials
+  // If the API key is a placeholder, use demo auth so the app is fully runnable
+  if (_isFirebasePlaceholder()) {
+    return DemoAuthRepository(
+      storage: ref.watch(localStorageProvider),
+      secureStorage: ref.watch(secureStorageProvider),
+    );
+  }
   return AuthRepositoryImpl(
     storage: ref.watch(localStorageProvider),
     secureStorage: ref.watch(secureStorageProvider),
     firebaseAuthService: ref.watch(firebaseAuthServiceProvider),
   );
 });
+
+/// Returns true if the Firebase API key is a placeholder (contains 'xxx' or default template)
+bool _isFirebasePlaceholder() {
+  try {
+    final options = Firebase.app().options;
+    final key = options.apiKey;
+    return key.contains('xxx') || key.contains('XXX') || key.isEmpty;
+  } catch (_) {
+    return true; // If Firebase not initialized, use demo mode
+  }
+}
 
 final cartRepositoryProvider = Provider<CartRepository>((ref) {
   return CartRepositoryImpl(

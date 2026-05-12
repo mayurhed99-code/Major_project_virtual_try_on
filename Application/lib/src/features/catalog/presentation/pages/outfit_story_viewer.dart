@@ -63,7 +63,7 @@ class _OutfitStoryViewerState extends ConsumerState<OutfitStoryViewer>
       backgroundColor: Colors.black,
       body: productAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: SmartWearColors.secondary),
+          child: CircularProgressIndicator(color: SmartWearColors.primary),
         ),
         error: (error, stack) => Center(
           child: Text(
@@ -193,7 +193,7 @@ class _OutfitStoryViewerState extends ConsumerState<OutfitStoryViewer>
                         Text(
                           'Rs. ${product.price.toInt()}',
                           style: SmartWearTypography.price.copyWith(
-                            color: SmartWearColors.secondary,
+                            color: SmartWearColors.primary,
                             fontSize: 18,
                           ),
                         ),

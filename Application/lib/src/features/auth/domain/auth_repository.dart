@@ -5,7 +5,7 @@ abstract class AuthRepository {
   Future<AppUser?> restoreSession();
 
   // Phone OTP Authentication (Firebase)
-  Future<String> sendOtp({required String phoneNumber});
+  Future<void> sendOtp({required String phoneNumber});
 
   Future<AppUser> verifyOtpAndSignIn({
     required String phoneNumber,

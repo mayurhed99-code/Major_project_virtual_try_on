@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
+
 
 import '../../../core/theme/smartwear_colors.dart';
 import '../../../core/theme/smartwear_typography.dart';
@@ -19,52 +19,31 @@ class WishlistPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: SmartWearColors.background,
       appBar: AppBar(
-        title: Text(
-          'AI Pick / Wishlist',
-          style: SmartWearTypography.headings.copyWith(fontSize: 24),
-        ),
+        title: Text('My Wishlist', style: SmartWearTypography.headings.copyWith(fontSize: 22)),
       ),
       body: wishlist.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: SmartWearColors.secondary),
-        ),
-        error: (error, stackTrace) => const AsyncStateView(
-          message: 'Wishlist is unavailable right now.',
-          icon: Icons.favorite_border,
-        ),
+        loading: () => const Center(child: CircularProgressIndicator(color: SmartWearColors.primary, strokeWidth: 2.5)),
+        error: (e, s) => const AsyncStateView(message: 'Wishlist unavailable', icon: Icons.favorite_border_rounded),
         data: (products) {
           if (products.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    size: 80,
-                    color: SmartWearColors.divider,
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Nothing curated yet.',
-                    style: SmartWearTypography.headings.copyWith(fontSize: 18),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => context.go('/'),
-                    child: const Text('Discover Styles'),
-                  ),
-                ],
-              ),
-            );
+            return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Container(width: 80, height: 80, decoration: const BoxDecoration(color: SmartWearColors.badgeBg, shape: BoxShape.circle),
+                child: const Icon(Icons.favorite_border_rounded, size: 36, color: SmartWearColors.primary)),
+              const SizedBox(height: 24),
+              Text('Your wishlist is empty', style: SmartWearTypography.headings.copyWith(fontSize: 18)),
+              const SizedBox(height: 8),
+              Text('Save items you love here', style: SmartWearTypography.body.copyWith(color: SmartWearColors.textSecondary)),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: () => context.go('/'), child: const Text('Discover Styles')),
+            ]));
           }
 
-          return MasonryGridView.count(
-            padding: const EdgeInsets.all(16).copyWith(bottom: 100),
-            crossAxisCount: 2,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
+          return GridView.builder(
+            padding: const EdgeInsets.all(20).copyWith(bottom: 100),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: 0.58),
             itemCount: products.length,
-            itemBuilder: (context, index) => FeedCard(product: products[index]),
+            itemBuilder: (c, i) => FeedCard(product: products[i]),
           );
         },
       ),

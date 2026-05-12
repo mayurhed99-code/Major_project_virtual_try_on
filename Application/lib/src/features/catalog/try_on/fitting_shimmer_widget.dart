@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../core/design/design_constants.dart';
+import '../../../core/theme/smartwear_colors.dart';
 
 /// Full-screen shimmer overlay shown while the "AI fitting" analysis runs.
 class FittingShimmerWidget extends StatelessWidget {
@@ -61,7 +62,7 @@ class FittingShimmerWidget extends StatelessWidget {
                 child: LinearProgressIndicator(
                   backgroundColor: Colors.white12,
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFFE91E63),
+                    SmartWearColors.primary,
                   ),
                 ),
               ),

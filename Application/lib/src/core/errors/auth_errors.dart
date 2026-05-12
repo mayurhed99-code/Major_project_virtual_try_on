@@ -38,8 +38,9 @@ class AuthErrorHandler {
         'Account already exists with a different sign-in method',
       'cancelled-popup-request' => 'Google sign-in was cancelled',
       'popup-closed-by-user' => 'Sign-in window was closed',
-      null || '' => 'An error occurred. Please try again',
-      _ => 'Authentication error: ${errorCode ?? 'Unknown error'}',
+      null => 'An error occurred. Please try again',
+      '' => 'An error occurred. Please try again',
+      _ => 'Authentication error: $errorCode',
     };
   }
 

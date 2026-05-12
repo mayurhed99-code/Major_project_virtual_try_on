@@ -9,26 +9,34 @@ import 'firebase_options.dart';
 import 'src/app/app.dart';
 import 'src/core/di/providers.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      // Initialize Firebase — wrapped in try-catch so the app runs
+      // even with placeholder credentials (demo mode activates automatically)
+      try {
+        await Firebase.initializeApp(
+            options: DefaultFirebaseOptions.currentPlatform);
+      } catch (e) {
+        debugPrint('⚠️ Firebase init failed (running in demo mode): $e');
+      }
 
-  final preferences = await SharedPreferences.getInstance();
-  FlutterError.onError = (details) {
-    FlutterError.presentError(details);
-  };
+      final preferences = await SharedPreferences.getInstance();
+      FlutterError.onError = (details) {
+        FlutterError.presentError(details);
+      };
 
-  await runZonedGuarded(
-    () async => runApp(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-        child: const FashionStoreApp(),
-      ),
-    ),
+      runApp(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+          child: const FashionStoreApp(),
+        ),
+      );
+    },
     (error, stackTrace) {
-      Zone.current.handleUncaughtError(error, stackTrace);
+      debugPrint('Unhandled error: $error');
     },
   );
 }

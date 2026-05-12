@@ -2,47 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../di/providers.dart';
-import '../models/sync_status.dart';
+import '../theme/smartwear_colors.dart';
+import '../theme/smartwear_typography.dart';
+import '../design/design_constants.dart';
 
+/// Warm-styled network status banner for offline notifications.
 class NetworkStatusBanner extends ConsumerWidget {
   const NetworkStatusBanner({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isOnline = ref.watch(networkStatusProvider);
-    final syncMap = ref.watch(syncStatusProvider);
-    final pending = syncMap.values
-        .where((item) => item.stage == SyncStage.queued)
-        .length;
 
-    if (isOnline && pending == 0) {
-      return const SizedBox.shrink();
-    }
-
-    final theme = Theme.of(context);
-    final message = isOnline
-        ? '$pending update${pending == 1 ? '' : 's'} waiting to sync'
-        : 'Offline mode: local changes will sync when you reconnect';
-
-    return Material(
-      color: theme.colorScheme.primaryContainer,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    return AnimatedContainer(
+      duration: DesignConstants.animationNormal,
+      curve: DesignConstants.curveSmooth,
+      height: isOnline ? 0 : 44,
+      child: AnimatedOpacity(
+        opacity: isOnline ? 0.0 : 1.0,
+        duration: DesignConstants.animationNormal,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: const BoxDecoration(
+            color: SmartWearColors.warning,
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(DesignConstants.radiusSmall),
+            ),
+          ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                isOnline ? Icons.sync_rounded : Icons.cloud_off_rounded,
-                size: 18,
+              const Icon(
+                Icons.wifi_off_rounded,
+                color: Colors.white,
+                size: 16,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              const SizedBox(width: 8),
+              Text(
+                'No internet connection',
+                style: SmartWearTypography.label.copyWith(
+                  fontSize: 13,
+                  color: Colors.white,
                 ),
               ),
             ],

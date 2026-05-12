@@ -43,18 +43,10 @@ class ShellPage extends StatelessWidget {
   }
 
   int _locationToIndex(String currentLocation) {
-    if (currentLocation.startsWith('/search')) {
-      return 1;
-    }
-    if (currentLocation.startsWith('/wishlist')) {
-      return 2;
-    }
-    if (currentLocation.startsWith('/cart')) {
-      return 3;
-    }
-    if (currentLocation.startsWith('/profile')) {
-      return 4;
-    }
+    if (currentLocation.startsWith('/search')) return 1;
+    if (currentLocation.startsWith('/wishlist')) return 2;
+    if (currentLocation.startsWith('/cart')) return 3;
+    if (currentLocation.startsWith('/profile')) return 4;
     return 0;
   }
 }

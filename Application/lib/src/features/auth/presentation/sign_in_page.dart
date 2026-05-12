@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/design/design_constants.dart';
 import '../../../core/errors/auth_errors.dart';
 import '../../../core/services/validation_service.dart';
+import '../../../core/theme/smartwear_colors.dart';
+import '../../../core/theme/smartwear_typography.dart';
 import '../domain/app_user.dart';
 
 class SignInPage extends ConsumerStatefulWidget {
@@ -16,19 +19,21 @@ class SignInPage extends ConsumerStatefulWidget {
   ConsumerState<SignInPage> createState() => _SignInPageState();
 }
 
-class _SignInPageState extends ConsumerState<SignInPage> {
+class _SignInPageState extends ConsumerState<SignInPage>
+    with SingleTickerProviderStateMixin {
   final _emailController = TextEditingController(text: 'ananya@example.com');
   final _passwordController = TextEditingController(text: 'SmartWear@123');
   final _phoneController = TextEditingController();
   final _otpController = TextEditingController();
 
-  String _selectedCountryCode = '91'; // India by default
+  String _selectedCountryCode = '91';
   String _selectedCountryFlag = '🇮🇳';
   UserRole _selectedRole = UserRole.user;
   bool _otpSent = false;
   int _otpResendTimer = 0;
   late Timer? _resendTimer;
   String? _otpError;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -47,17 +52,13 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   }
 
   void _startResendTimer() {
-    setState(() {
-      _otpResendTimer = 60;
-    });
+    setState(() => _otpResendTimer = 60);
     _resendTimer?.cancel();
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(() {
         _otpResendTimer--;
-        if (_otpResendTimer == 0) {
-          timer.cancel();
-        }
+        if (_otpResendTimer == 0) timer.cancel();
       });
     });
   }
@@ -66,11 +67,14 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     showCountryPicker(
       context: context,
       countryListTheme: CountryListThemeData(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(DesignConstants.bottomSheetRadius),
+        backgroundColor: SmartWearColors.cardColor,
         inputDecoration: InputDecoration(
           labelText: 'Search country',
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(DesignConstants.inputCornerRadius),
+          ),
+          prefixIcon: const Icon(Icons.search_rounded),
         ),
       ),
       onSelect: (Country country) {
@@ -89,11 +93,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     ref.listen(authControllerProvider, (previous, next) {
       next.whenData((user) {
         if (user != null) {
-          // User logged in successfully
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Welcome, ${user.name}!'),
-              backgroundColor: Colors.green,
+              backgroundColor: SmartWearColors.success,
             ),
           );
         }
@@ -101,14 +104,14 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
       final error = next.error;
       if (error != null) {
-        final errorMessage = error is AuthException
-            ? error.message
-            : error.toString();
-        setState(() {
-          _otpError = errorMessage;
-        });
+        final errorMessage =
+            error is AuthException ? error.message : error.toString();
+        setState(() => _otpError = errorMessage);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMessage), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: SmartWearColors.error,
+          ),
         );
       }
     });
@@ -116,6 +119,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        backgroundColor: SmartWearColors.background,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -123,40 +127,53 @@ class _SignInPageState extends ConsumerState<SignInPage> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  const SizedBox(height: 36),
-                  Text(
-                    'SmartWear',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).appBarTheme.titleTextStyle,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Premium fashion, seamless experience. Choose your role and sign in.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 40),
+                  // Brand Header
+                  _buildHeader(),
+                  const SizedBox(height: 40),
                   // Role Selection
                   _RoleSelector(
                     selectedRole: _selectedRole,
-                    onRoleSelected: (role) {
-                      setState(() => _selectedRole = role);
-                    },
+                    onRoleSelected: (role) => setState(() => _selectedRole = role),
                   ),
-                  const SizedBox(height: 20),
-                  Card(
+                  const SizedBox(height: 24),
+                  // Auth Card
+                  Container(
+                    decoration: BoxDecoration(
+                      color: SmartWearColors.cardColor,
+                      borderRadius: BorderRadius.circular(DesignConstants.cardCornerRadius),
+                      boxShadow: DesignConstants.shadowsCard,
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(24),
                       child: Column(
                         children: [
-                          const TabBar(
-                            tabs: [
-                              Tab(text: 'Email'),
-                              Tab(text: 'Phone OTP'),
-                              Tab(text: 'Google'),
-                            ],
+                          // Tab Bar
+                          Container(
+                            decoration: BoxDecoration(
+                              color: SmartWearColors.backgroundWarm,
+                              borderRadius: BorderRadius.circular(DesignConstants.chipCornerRadius),
+                            ),
+                            padding: const EdgeInsets.all(4),
+                            child: TabBar(
+                              indicator: BoxDecoration(
+                                color: SmartWearColors.cardColor,
+                                borderRadius: BorderRadius.circular(DesignConstants.chipCornerRadius - 2),
+                                boxShadow: DesignConstants.shadowsSubtle,
+                              ),
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              dividerColor: Colors.transparent,
+                              labelColor: SmartWearColors.textPrimary,
+                              unselectedLabelColor: SmartWearColors.textSecondary,
+                              labelStyle: SmartWearTypography.label.copyWith(fontSize: 13),
+                              tabs: const [
+                                Tab(text: 'Email'),
+                                Tab(text: 'Phone'),
+                                Tab(text: 'Google'),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
                           SizedBox(
                             height: 280,
                             child: TabBarView(
@@ -165,6 +182,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                                   emailController: _emailController,
                                   passwordController: _passwordController,
                                   isBusy: auth.isLoading,
+                                  obscurePassword: _obscurePassword,
+                                  onToggleObscure: () =>
+                                      setState(() => _obscurePassword = !_obscurePassword),
                                   onSubmit: () => _handleEmailSignIn(ref),
                                 ),
                                 _PhoneOTPForm(
@@ -194,15 +214,16 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
-                    children: const [
-                      _FeatureChip(label: '🔐 Real Firebase Auth'),
-                      _FeatureChip(label: '📱 OTP & Google'),
-                      _FeatureChip(label: '👥 Role-Based'),
+                  const SizedBox(height: 32),
+                  // Trust indicators
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _TrustBadge(icon: Icons.lock_outline_rounded, label: 'Secure'),
+                      const SizedBox(width: 20),
+                      _TrustBadge(icon: Icons.verified_user_outlined, label: 'Verified'),
+                      const SizedBox(width: 20),
+                      _TrustBadge(icon: Icons.speed_rounded, label: 'Fast'),
                     ],
                   ),
                 ],
@@ -211,6 +232,44 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Column(
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            gradient: SmartWearColors.primaryGradient,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: DesignConstants.shadowsButton,
+          ),
+          child: const Icon(
+            Icons.storefront_rounded,
+            color: Colors.white,
+            size: 26,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Welcome to SmartWear',
+          style: SmartWearTypography.headings.copyWith(
+            fontSize: 24,
+            color: SmartWearColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Sign in to discover curated fashion',
+          textAlign: TextAlign.center,
+          style: SmartWearTypography.body.copyWith(
+            fontSize: 14,
+            color: SmartWearColors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 
@@ -260,15 +319,17 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('OTP sent successfully! Check your messages.'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: const Text('OTP sent! Demo code: 123456'),
+            backgroundColor: SmartWearColors.success,
+            duration: const Duration(seconds: 5),
           ),
         );
       }
     } catch (e) {
       setState(
-        () => _otpError = e is AuthException ? e.message : 'Failed to send OTP',
+        () =>
+            _otpError = e is AuthException ? e.message : 'Failed to send OTP',
       );
     }
   }
@@ -309,7 +370,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   }
 }
 
-// Role Selector Widget
+// ── Role Selector ──
 class _RoleSelector extends StatelessWidget {
   const _RoleSelector({
     required this.selectedRole,
@@ -324,14 +385,20 @@ class _RoleSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Select your role', style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 12),
+        Text(
+          'Select your role',
+          style: SmartWearTypography.label.copyWith(
+            fontSize: 13,
+            color: SmartWearColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
               child: _RoleButton(
                 label: 'User',
-                icon: Icons.person,
+                icon: Icons.person_outline_rounded,
                 isSelected: selectedRole == UserRole.user,
                 onTap: () => onRoleSelected(UserRole.user),
               ),
@@ -340,7 +407,7 @@ class _RoleSelector extends StatelessWidget {
             Expanded(
               child: _RoleButton(
                 label: 'Admin',
-                icon: Icons.admin_panel_settings,
+                icon: Icons.admin_panel_settings_outlined,
                 isSelected: selectedRole == UserRole.admin,
                 onTap: () => onRoleSelected(UserRole.admin),
               ),
@@ -369,34 +436,34 @@ class _RoleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: DesignConstants.animationFast,
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         decoration: BoxDecoration(
+          color: isSelected ? SmartWearColors.badgeBg : SmartWearColors.cardColor,
           border: Border.all(
-            color: isSelected
-                ? Theme.of(context).primaryColor
-                : Colors.grey.withOpacity(0.3),
-            width: isSelected ? 2 : 1,
+            color: isSelected ? SmartWearColors.primary : SmartWearColors.border,
+            width: isSelected ? 1.5 : 1,
           ),
-          borderRadius: BorderRadius.circular(12),
-          color: isSelected
-              ? Theme.of(context).primaryColor.withOpacity(0.1)
-              : Colors.transparent,
+          borderRadius: BorderRadius.circular(DesignConstants.radiusMedium),
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              color: isSelected ? Theme.of(context).primaryColor : Colors.grey,
+              color: isSelected
+                  ? SmartWearColors.primary
+                  : SmartWearColors.iconDefault,
+              size: 24,
             ),
             const SizedBox(height: 8),
             Text(
               label,
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              style: SmartWearTypography.label.copyWith(
+                fontSize: 13,
                 color: isSelected
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey,
+                    ? SmartWearColors.primary
+                    : SmartWearColors.textSecondary,
               ),
             ),
           ],
@@ -406,18 +473,22 @@ class _RoleButton extends StatelessWidget {
   }
 }
 
-// Email Form
+// ── Email Form ──
 class _EmailForm extends StatelessWidget {
   const _EmailForm({
     required this.emailController,
     required this.passwordController,
     required this.isBusy,
+    required this.obscurePassword,
+    required this.onToggleObscure,
     required this.onSubmit,
   });
 
   final TextEditingController emailController;
   final TextEditingController passwordController;
   final bool isBusy;
+  final bool obscurePassword;
+  final VoidCallback onToggleObscure;
   final VoidCallback onSubmit;
 
   @override
@@ -428,34 +499,50 @@ class _EmailForm extends StatelessWidget {
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
           enabled: !isBusy,
-          decoration: const InputDecoration(
-            labelText: 'Email',
-            prefixIcon: Icon(Icons.email),
+          style: SmartWearTypography.body.copyWith(fontSize: 15),
+          decoration: InputDecoration(
+            hintText: 'Email address',
+            prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
+            prefixIconColor: SmartWearColors.iconDefault,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         TextField(
           controller: passwordController,
-          obscureText: true,
+          obscureText: obscurePassword,
           enabled: !isBusy,
-          decoration: const InputDecoration(
-            labelText: 'Password',
-            prefixIcon: Icon(Icons.lock),
+          style: SmartWearTypography.body.copyWith(fontSize: 15),
+          decoration: InputDecoration(
+            hintText: 'Password',
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            prefixIconColor: SmartWearColors.iconDefault,
+            suffixIcon: IconButton(
+              icon: Icon(
+                obscurePassword
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+              ),
+              onPressed: onToggleObscure,
+              color: SmartWearColors.iconDefault,
+            ),
           ),
         ),
         const Spacer(),
         SizedBox(
           width: double.infinity,
-          child: FilledButton.icon(
+          child: FilledButton(
             onPressed: isBusy ? null : onSubmit,
-            icon: isBusy
+            child: isBusy
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(Colors.white),
+                    ),
                   )
-                : const Icon(Icons.login),
-            label: Text(isBusy ? 'Signing in...' : 'Sign in'),
+                : const Text('Sign In'),
           ),
         ),
       ],
@@ -463,7 +550,7 @@ class _EmailForm extends StatelessWidget {
   }
 }
 
-// Phone OTP Form
+// ── Phone OTP Form ──
 class _PhoneOTPForm extends StatelessWidget {
   const _PhoneOTPForm({
     required this.phoneController,
@@ -498,50 +585,51 @@ class _PhoneOTPForm extends StatelessWidget {
     return Column(
       children: [
         if (!otpSent) ...[
-          // Phone Number Input
           Row(
             children: [
               GestureDetector(
                 onTap: isBusy ? null : onCountrySelect,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 16,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.withOpacity(0.3)),
-                    borderRadius: BorderRadius.circular(8),
+                    color: SmartWearColors.backgroundWarm,
+                    borderRadius: BorderRadius.circular(DesignConstants.inputCornerRadius),
                   ),
                   child: Row(
                     children: [
-                      Text(countryFlag, style: const TextStyle(fontSize: 20)),
+                      Text(countryFlag, style: const TextStyle(fontSize: 18)),
                       const SizedBox(width: 4),
-                      Text('+$countryCode'),
+                      Text(
+                        '+$countryCode',
+                        style: SmartWearTypography.label.copyWith(fontSize: 14),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
                   enabled: !isBusy,
+                  style: SmartWearTypography.body.copyWith(fontSize: 15),
                   decoration: const InputDecoration(
-                    labelText: 'Phone number',
-                    prefixIcon: Icon(Icons.phone),
-                    hintText: '9876543210',
+                    hintText: 'Phone number',
+                    prefixIcon: Icon(Icons.phone_outlined, size: 20),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const Spacer(),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: FilledButton(
               onPressed: isBusy ? null : onSendOtp,
-              icon: isBusy
+              child: isBusy
                   ? const SizedBox(
                       width: 20,
                       height: 20,
@@ -550,31 +638,34 @@ class _PhoneOTPForm extends StatelessWidget {
                         valueColor: AlwaysStoppedAnimation(Colors.white),
                       ),
                     )
-                  : const Icon(Icons.send),
-              label: Text(isBusy ? 'Sending...' : 'Send OTP'),
+                  : const Text('Send OTP'),
             ),
           ),
         ] else ...[
-          // OTP Input
           TextField(
             controller: otpController,
             keyboardType: TextInputType.number,
             enabled: !isBusy,
             maxLength: 6,
+            style: SmartWearTypography.body.copyWith(
+              fontSize: 20,
+              letterSpacing: 8,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
             decoration: InputDecoration(
-              labelText: 'Enter OTP',
-              prefixIcon: const Icon(Icons.numbers),
+              hintText: '• • • • • •',
               counterText: '',
               errorText: otpError,
               helperText: resendTimer > 0 ? 'Resend in ${resendTimer}s' : '',
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: FilledButton(
               onPressed: isBusy ? null : onVerifyOtp,
-              icon: isBusy
+              child: isBusy
                   ? const SizedBox(
                       width: 20,
                       height: 20,
@@ -583,8 +674,7 @@ class _PhoneOTPForm extends StatelessWidget {
                         valueColor: AlwaysStoppedAnimation(Colors.white),
                       ),
                     )
-                  : const Icon(Icons.verified),
-              label: Text(isBusy ? 'Verifying...' : 'Verify & Continue'),
+                  : const Text('Verify & Continue'),
             ),
           ),
           const SizedBox(height: 8),
@@ -594,6 +684,12 @@ class _PhoneOTPForm extends StatelessWidget {
               resendTimer > 0
                   ? 'Resend in ${resendTimer}s'
                   : 'Didn\'t receive OTP? Resend',
+              style: SmartWearTypography.body.copyWith(
+                fontSize: 13,
+                color: onResendOtp != null
+                    ? SmartWearColors.primary
+                    : SmartWearColors.textSecondary,
+              ),
             ),
           ),
         ],
@@ -602,7 +698,7 @@ class _PhoneOTPForm extends StatelessWidget {
   }
 }
 
-// Google Sign-In Form
+// ── Google Sign-In Form ──
 class _GoogleSignInForm extends StatelessWidget {
   const _GoogleSignInForm({required this.isBusy, required this.onSubmit});
 
@@ -614,31 +710,50 @@ class _GoogleSignInForm extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.g_mobiledata_rounded, size: 56),
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: SmartWearColors.backgroundWarm,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.g_mobiledata_rounded,
+            size: 36,
+            color: SmartWearColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 16),
-        Text('Quick & Secure', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Quick & Secure',
+          style: SmartWearTypography.headings.copyWith(fontSize: 18),
+        ),
         const SizedBox(height: 8),
         Text(
-          'Sign in with your Google account',
-          style: Theme.of(context).textTheme.bodySmall,
+          'Sign in with your Google account\nfor a seamless experience',
+          style: SmartWearTypography.body.copyWith(
+            fontSize: 13,
+            color: SmartWearColors.textSecondary,
+          ),
           textAlign: TextAlign.center,
         ),
         const Spacer(),
         SizedBox(
           width: double.infinity,
-          child: FilledButton.icon(
+          child: OutlinedButton.icon(
             onPressed: isBusy ? null : onSubmit,
             icon: isBusy
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                    ),
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.login),
+                : const Icon(Icons.g_mobiledata_rounded, size: 24),
             label: Text(isBusy ? 'Signing in...' : 'Continue with Google'),
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: SmartWearColors.border, width: 1.5),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
           ),
         ),
       ],
@@ -646,14 +761,24 @@ class _GoogleSignInForm extends StatelessWidget {
   }
 }
 
-// Feature Chip
-class _FeatureChip extends StatelessWidget {
-  const _FeatureChip({required this.label});
+// ── Trust Badge ──
+class _TrustBadge extends StatelessWidget {
+  const _TrustBadge({required this.icon, required this.label});
 
+  final IconData icon;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Chip(label: Text(label));
+    return Column(
+      children: [
+        Icon(icon, size: 20, color: SmartWearColors.iconDefault),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: SmartWearTypography.caption.copyWith(fontSize: 11),
+        ),
+      ],
+    );
   }
 }

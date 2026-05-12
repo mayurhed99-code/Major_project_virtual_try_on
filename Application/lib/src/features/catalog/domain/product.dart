@@ -42,6 +42,10 @@ class Product {
   double get discountPercentage =>
       ((originalPrice - price) / originalPrice * 100).roundToDouble();
 
+  /// Safe access to the primary image URL with a placeholder fallback
+  String get primaryImageUrl =>
+      imageUrls.isNotEmpty ? imageUrls.first : 'https://placehold.co/400x500/F3ECE7/B0A09A?text=No+Image';
+
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
       id: json['id'] as String,

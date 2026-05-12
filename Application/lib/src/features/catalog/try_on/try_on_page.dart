@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/design/design_constants.dart';
 import '../../../core/di/providers.dart';
+import '../../../core/theme/smartwear_colors.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../domain/product.dart';
 import '../presentation/pages/product_detail_page.dart';
@@ -151,7 +152,7 @@ class _TryOnPageState extends ConsumerState<TryOnPage>
       backgroundColor: Colors.black,
       body: productAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: Color(0xFFE91E63)),
+          child: CircularProgressIndicator(color: SmartWearColors.primary),
         ),
         error: (error, stackTrace) => AsyncStateView(
           message: 'Could not load product details for try-on.',
@@ -490,7 +491,7 @@ class _BottomControls extends StatelessWidget {
                               : Icons.favorite_border,
                           label: 'Wishlist',
                           iconColor: isWishlisted
-                              ? const Color(0xFFE91E63)
+                              ? SmartWearColors.wishlistRed
                               : null,
                           onTap: onWishlistToggle,
                         );

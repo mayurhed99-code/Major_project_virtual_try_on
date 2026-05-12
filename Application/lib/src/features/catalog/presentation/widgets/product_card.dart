@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/design/design_constants.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/theme/smartwear_colors.dart';
 import '../../domain/catalog_state_models.dart';
 import '../../domain/product.dart';
 import '../../try_on/camera_permission_helper.dart';
@@ -136,7 +137,7 @@ class ProductCard extends ConsumerWidget {
                                   : Icons.favorite_border,
                               key: ValueKey<bool>(isWishlisted),
                               color: isWishlisted
-                                  ? const Color(0xFFE91E63)
+                                  ? SmartWearColors.wishlistRed
                                   : Colors.black54,
                               size: 20,
                             ),
@@ -157,8 +158,8 @@ class ProductCard extends ConsumerWidget {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFFFFA500),
-                                const Color(0xFFFF6B35),
+                                SmartWearColors.primary,
+                                SmartWearColors.primaryLight,
                               ],
                             ),
                             borderRadius: BorderRadius.circular(
@@ -187,7 +188,7 @@ class ProductCard extends ConsumerWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE91E63),
+                            color: SmartWearColors.primary,
                             borderRadius: BorderRadius.circular(
                               DesignConstants.radiusPill,
                             ),
@@ -286,7 +287,7 @@ class ProductCard extends ConsumerWidget {
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF4CAF50),
+                              color: SmartWearColors.success,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Row(
@@ -336,7 +337,7 @@ class ProductCard extends ConsumerWidget {
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 14,
-                                    color: const Color(0xFF212121),
+                                    color: SmartWearColors.textPrimary,
                                   ),
                                 ),
                                 if (product.discountPercentage > 0) ...[

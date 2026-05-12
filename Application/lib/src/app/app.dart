@@ -16,8 +16,8 @@ class FashionStoreApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'SmartWear',
       debugShowCheckedModeBanner: false,
-      theme: SmartWearTheme.dark(),
-      darkTheme: SmartWearTheme.dark(),
+      theme: SmartWearTheme.light(),
+      darkTheme: SmartWearTheme.light(),
       themeMode: themeMode,
       routerConfig: router,
     );

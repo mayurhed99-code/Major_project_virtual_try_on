@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/theme/smartwear_colors.dart';
+import '../../../core/design/design_constants.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../domain/cart_models.dart';
 import '../../orders/domain/order_models.dart';
@@ -68,9 +70,12 @@ class CheckoutPage extends ConsumerWidget {
                 (item) => item.isDefault,
                 orElse: () => snapshot.addresses.first,
               );
-              ref
-                  .read(checkoutFlowControllerProvider.notifier)
-                  .initialize(defaultAddress);
+              // Defer provider modification past the build phase
+              Future.microtask(() {
+                ref
+                    .read(checkoutFlowControllerProvider.notifier)
+                    .initialize(defaultAddress);
+              });
 
               return Column(
                 children: [
@@ -156,9 +161,8 @@ class CheckoutPage extends ConsumerWidget {
                               ? null
                               : () => _placeOrder(context, ref, summary, lines),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFE91E63),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(DesignConstants.buttonCornerRadius),
                           ),
                         ),
                         child: Text(
@@ -243,7 +247,7 @@ class _CheckoutStepCard extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: isActive ? const Color(0xFFE91E63) : theme.colorScheme.outline.withValues(alpha: 0.3),
+                    color: isActive ? SmartWearColors.primary : theme.colorScheme.outline.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Center(
@@ -262,7 +266,7 @@ class _CheckoutStepCard extends StatelessWidget {
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: isActive ? const Color(0xFF212121) : theme.colorScheme.onSurfaceVariant,
+                    color: isActive ? SmartWearColors.textPrimary : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -296,9 +300,9 @@ class _AddressCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE91E63).withValues(alpha: 0.05) : Colors.transparent,
+          color: isSelected ? SmartWearColors.primary.withValues(alpha: 0.05) : Colors.transparent,
           border: Border.all(
-            color: isSelected ? const Color(0xFFE91E63) : theme.colorScheme.outline.withValues(alpha: 0.2),
+            color: isSelected ? SmartWearColors.primary : theme.colorScheme.outline.withValues(alpha: 0.2),
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -309,9 +313,9 @@ class _AddressCard extends StatelessWidget {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFE91E63) : Colors.transparent,
+                color: isSelected ? SmartWearColors.primary : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFFE91E63) : theme.colorScheme.outline.withValues(alpha: 0.5),
+                  color: isSelected ? SmartWearColors.primary : theme.colorScheme.outline.withValues(alpha: 0.5),
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(10),
@@ -386,9 +390,9 @@ class _PaymentMethodCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE91E63).withValues(alpha: 0.05) : Colors.transparent,
+          color: isSelected ? SmartWearColors.primary.withValues(alpha: 0.05) : Colors.transparent,
           border: Border.all(
-            color: isSelected ? const Color(0xFFE91E63) : theme.colorScheme.outline.withValues(alpha: 0.2),
+            color: isSelected ? SmartWearColors.primary : theme.colorScheme.outline.withValues(alpha: 0.2),
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -399,9 +403,9 @@ class _PaymentMethodCard extends StatelessWidget {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFE91E63) : Colors.transparent,
+                color: isSelected ? SmartWearColors.primary : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFFE91E63) : theme.colorScheme.outline.withValues(alpha: 0.5),
+                  color: isSelected ? SmartWearColors.primary : theme.colorScheme.outline.withValues(alpha: 0.5),
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(10),
@@ -470,7 +474,7 @@ class _OrderSummaryCard extends StatelessWidget {
         _SummaryRow(
           label: 'Discount',
           value: '-${formatter.format(summary.discount)}',
-          valueColor: const Color(0xFF4CAF50),
+          valueColor: SmartWearColors.success,
         ),
         const SizedBox(height: 12),
         _SummaryRow(
@@ -482,7 +486,7 @@ class _OrderSummaryCard extends StatelessWidget {
           label: 'Total Amount',
           value: formatter.format(summary.total),
           isBold: true,
-          valueColor: const Color(0xFFE91E63),
+          valueColor: SmartWearColors.primary,
         ),
         const SizedBox(height: 16),
         Container(
@@ -540,14 +544,14 @@ class _SummaryRow extends StatelessWidget {
           label,
           style: theme.textTheme.bodyLarge?.copyWith(
             fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-            color: isBold ? const Color(0xFF212121) : theme.colorScheme.onSurface,
+            color: isBold ? SmartWearColors.textPrimary : theme.colorScheme.onSurface,
           ),
         ),
         Text(
           value,
           style: theme.textTheme.bodyLarge?.copyWith(
             fontWeight: isBold ? FontWeight.w800 : FontWeight.w700,
-            color: valueColor ?? (isBold ? const Color(0xFF212121) : theme.colorScheme.onSurface),
+            color: valueColor ?? (isBold ? SmartWearColors.textPrimary : theme.colorScheme.onSurface),
           ),
         ),
       ],

@@ -138,7 +138,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                             hintText: 'Search products, brands, vibes...',
                             prefixIcon: const Icon(
                               Icons.search,
-                              color: SmartWearColors.secondary,
+                              color: SmartWearColors.iconDefault,
                             ),
                             suffixIcon: _searchController.text.isNotEmpty
                                 ? IconButton(
@@ -225,7 +225,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               child: listingAsync.when(
                 loading: () => const Center(
                   child: CircularProgressIndicator(
-                    color: SmartWearColors.secondary,
+                    color: SmartWearColors.primary,
                   ),
                 ),
                 error: (err, stack) => Center(child: Text('Error: $err')),
